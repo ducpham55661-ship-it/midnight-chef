@@ -1292,11 +1292,1211 @@ input, .lcode input, #lname, #lcodein { background: var(--panel2) !important; co
   .chefinfo .citt, #starup.starbtn small { display: none; }
   #starup.starbtn { min-height: 30px; padding: 2px 8px; font-size: 12.5px; }
   .trow .btn { min-height: 40px; padding: 5px 12px; font-size: 16px; }
-  #play { min-height: 42px; font-size: 19px; }
+  #play { min-height: 44px; font-size: 19px; }
   .up .pips i { width: 6px; height: 6px; }
   .hudchef { height: 18px; padding: 0 6px; font-size: 11.5px; }
   .hudchef .hcnm { display: none; }
   .hudchef .hcst .ico { width: 11px; height: 11px; }
 }
+
+/* ==== Phase 11 (Dot 11): solid hero cards & board, mobile portrait (<=600px) & landscape (<=480px), virtual joystick & first-run audio pill ==== */
+
+/* 1. Touch, double-tap zoom prevention, drag/select prevention & notch safe-area insets */
+html, body {
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  overscroll-behavior: none;
+}
+#cv, #vjoy {
+  touch-action: none;
+}
+button, .btn, .round, .chef, .card, .stg, .up, a, label {
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+img, svg, canvas {
+  -webkit-user-drag: none;
+}
+.ov {
+  padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+}
+.btn, .round, .stagebtn, #starup.starbtn, .chefnav {
+  min-height: 44px;
+  min-width: 44px;
+}
+#questbox .qh .qclose {
+  display: none;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 2px solid var(--ink);
+  color: #fff;
+  font-size: 15px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  margin-left: auto;
+}
+@media (max-height: 599px), (max-width: 1099px) {
+  #questbox .qh .qclose { display: inline-flex; }
+}
+
+/* 2. Solid dark hero cards (#1b1030 -> #2a1745, >=95% opacity), dark backdrop board (#chefwrap), high-contrast text & solid #chefinfo */
+#chefwrap {
+  background-color: rgba(16, 8, 30, 0.78);
+  border: 2.5px solid rgba(26, 11, 22, 0.92);
+  border-radius: 18px;
+  padding: 8px 10px;
+  box-shadow: 0 8px 24px rgba(6, 2, 16, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+#chefs .chef,
+#chefs .chef.rar-common,
+#chefs .chef.rar-rare,
+#chefs .chef.rar-epic,
+#chefs .chef.rar-legend {
+  background-color: rgba(27, 16, 48, 0.95);
+  background-image: linear-gradient(180deg, rgba(27, 16, 48, 0.96), rgba(42, 23, 69, 0.96));
+  border-radius: 14px;
+  border: 3px solid var(--rc, #8fa5bd);
+  box-shadow: 0 4px 10px rgba(6, 2, 16, 0.58), 0 3px 0 var(--ink), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  min-height: 68px;
+  opacity: 1;
+}
+#chefs .chef.rar-common {
+  border-color: #8fa5bd;
+}
+#chefs .chef.rar-rare {
+  border-color: #3fa9ff;
+  box-shadow: 0 4px 10px rgba(6, 2, 16, 0.58), 0 3px 0 var(--ink), 0 0 9px rgba(63, 169, 255, 0.24), inset 0 1px 0 rgba(145, 218, 255, 0.22);
+}
+#chefs .chef.rar-epic {
+  border-color: #c75bff;
+  box-shadow: 0 4px 10px rgba(6, 2, 16, 0.58), 0 3px 0 var(--ink), 0 0 11px rgba(199, 91, 255, 0.3), inset 0 1px 0 rgba(235, 180, 255, 0.25);
+}
+#chefs .chef.rar-legend {
+  border-color: #ffb400;
+  box-shadow: 0 4px 10px rgba(6, 2, 16, 0.58), 0 3px 0 var(--ink), 0 0 13px rgba(255, 180, 0, 0.36), inset 0 1px 0 rgba(255, 236, 150, 0.32);
+}
+#chefs .chef.lock {
+  opacity: 1;
+  background-color: rgba(23, 13, 42, 0.95);
+  background-image: linear-gradient(180deg, rgba(23, 13, 42, 0.95), rgba(36, 20, 60, 0.95));
+}
+#chefs .chef.canbuy {
+  border-color: var(--rc, #ffd23e);
+  box-shadow: 0 4px 10px rgba(6, 2, 16, 0.62), 0 3px 0 var(--ink), 0 0 0 2px rgba(255, 210, 62, 0.68), 0 0 16px rgba(255, 210, 62, 0.52);
+}
+#chefs .chef.sel {
+  background-color: rgba(36, 21, 64, 0.98);
+  background-image: linear-gradient(180deg, rgba(36, 21, 64, 0.98), rgba(54, 30, 88, 0.98));
+  border-color: #fff5b0;
+  box-shadow: 0 5px 14px rgba(6, 2, 16, 0.72), 0 3px 0 var(--ink), 0 0 0 2.5px var(--rc, var(--gold)), 0 0 18px color-mix(in srgb, var(--rc, var(--gold)) 78%, #ffd23e);
+}
+#chefs .chef .nm {
+  color: #ffffff;
+  text-shadow: 0 2px 0 var(--ink);
+}
+#chefs .chef .tt {
+  color: #e4d9fb;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+#chefs .chef .cbon {
+  color: color-mix(in srgb, var(--rc, #e4eef8) 52%, #ffffff);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.88);
+}
+#chefs .chef .pk {
+  color: #ffe89e;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.92);
+}
+#chefs .chef.lock .nm {
+  color: #efe8ff;
+}
+#chefs .chef.lock .pk {
+  color: #ffe38e;
+}
+
+#chefinfo.chefinfo {
+  background-color: rgba(27, 16, 48, 0.95);
+  background-image: linear-gradient(180deg, rgba(27, 16, 48, 0.96), rgba(42, 23, 69, 0.96));
+  border: 3px solid var(--rc, var(--cc, var(--gold)));
+  border-radius: 15px;
+  box-shadow: 0 6px 18px rgba(6, 2, 16, 0.64), 0 4px 0 var(--ink), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+#chefinfo .cis {
+  background: rgba(54, 33, 88, 0.9);
+  border: 1px solid rgba(218, 202, 248, 0.28);
+  color: #f7f3ff;
+}
+#chefinfo .cis.ca {
+  background: rgba(74, 39, 34, 0.9);
+  border-color: rgba(255, 198, 92, 0.42);
+}
+#chefinfo .cis.cu {
+  background: rgba(72, 52, 26, 0.9);
+  border-color: rgba(255, 218, 96, 0.5);
+}
+
+/* 3. Thumb-friendly bottom-left virtual joystick (#vjoy) & compact tap-for-sound pill (#tapstart) */
+.vjoy {
+  display: none;
+  position: fixed;
+  left: max(16px, calc(env(safe-area-inset-left) + 12px));
+  bottom: max(16px, calc(env(safe-area-inset-bottom) + 12px));
+  width: 112px;
+  height: 112px;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  touch-action: none;
+  z-index: 5;
+}
+.vjring {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(27, 16, 48, 0.34) 34%, rgba(27, 16, 48, 0.62) 100%);
+  border: 3px solid rgba(255, 255, 255, 0.42);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), inset 0 0 12px rgba(255, 210, 62, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.vjknob {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff7d1, #ffd23e 62%, #e09616);
+  border: 3px solid var(--ink);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.55);
+  opacity: 0.78;
+  transition: opacity 0.12s;
+  will-change: transform;
+}
+.vjoy.act .vjring {
+  border-color: rgba(255, 210, 62, 0.86);
+  background: radial-gradient(circle, rgba(42, 23, 69, 0.45) 34%, rgba(42, 23, 69, 0.72) 100%);
+}
+.vjoy.act .vjknob {
+  opacity: 0.96;
+}
+@media (pointer: coarse), (max-width: 600px), (max-height: 480px) {
+  .vjoy { display: flex; }
+  .team { left: auto; right: max(10px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); }
+}
+
+.tapstart {
+  display: none;
+  position: fixed;
+  left: 50%;
+  top: calc(max(10px, env(safe-area-inset-top)) + 90px);
+  transform: translateX(-50%);
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background-color: rgba(27, 16, 48, 0.95);
+  background-image: linear-gradient(180deg, rgba(42, 23, 69, 0.96), rgba(27, 16, 48, 0.96));
+  border: 2.5px solid var(--gold);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6), 0 0 16px rgba(255, 210, 62, 0.34);
+  color: var(--gold);
+  font-family: 'Lilita One', sans-serif;
+  font-size: 16px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  z-index: 8;
+  max-width: calc(100vw - 28px);
+  white-space: nowrap;
+}
+.tapstart.on { display: inline-flex; }
+.nohud #tapstart { display: none !important; }
+
+/* 4. Portrait Phones & Narrow Screens (<= 600px wide, e.g. 360-430px wide) */
+@media (max-width: 600px) {
+  .ov {
+    padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  }
+  #title {
+    justify-content: flex-start;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: calc(max(8px, env(safe-area-inset-top)) + 52px) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)) !important;
+    gap: 6px;
+  }
+  #sound, #questbtn {
+    top: max(8px, env(safe-area-inset-top));
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
+    min-height: 46px;
+  }
+  #sound.tl {
+    left: max(10px, env(safe-area-inset-left));
+  }
+  #questbtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    left: calc(max(10px, env(safe-area-inset-left)) + 54px);
+  }
+  #questbox {
+    display: none;
+    left: max(10px, env(safe-area-inset-left));
+    top: calc(max(8px, env(safe-area-inset-top)) + 54px);
+    width: min(340px, calc(100vw - 20px));
+    max-height: calc(100dvh - 70px);
+    overflow-y: auto;
+    z-index: 20;
+  }
+  #questbox.on {
+    display: flex;
+  }
+  .tcoin:not(.in) {
+    top: max(8px, env(safe-area-inset-top));
+    right: max(10px, env(safe-area-inset-right));
+    min-height: 44px;
+    font-size: 19px;
+    padding: 4px 12px 4px 6px;
+  }
+  #title .tbox {
+    width: 100%;
+    max-width: 100%;
+    flex: 1 1 0;
+    height: auto;
+    min-height: 490px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  #title .logo {
+    align-self: center;
+    width: min(148px, 40vw);
+    aspect-ratio: 2.25 / 1;
+    flex-shrink: 0;
+  }
+  #title .logo .txt {
+    font-size: 28px;
+    padding-top: 4px;
+  }
+  #title .tagline {
+    display: none !important;
+  }
+  #title #tbest {
+    align-self: center;
+    font-size: 12.5px !important;
+    padding: 2px 10px;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-shrink: 0;
+  }
+  #title #stagebtn {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 6px 12px;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  #title #chefwrap {
+    flex: 1 1 150px;
+    min-height: 152px;
+    padding: 7px;
+    border-radius: 16px;
+    overflow: hidden;
+    align-items: stretch;
+  }
+  #title #chefprev, #title #chefnext {
+    display: none !important;
+  }
+  #title #chefs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
+    grid-auto-flow: row;
+    grid-auto-columns: unset;
+    gap: 7px;
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    scroll-snap-type: none;
+    padding: 2px;
+  }
+  #title #chefs .chef {
+    min-height: 76px;
+    padding: 6px 7px;
+    gap: 4px;
+    align-items: stretch;
+    scroll-snap-align: none;
+  }
+  #title #chefs .chef .crbar {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 3px;
+  }
+  #title #chefs .chef .crtag {
+    font-size: 9.5px;
+    padding: 1px 5px;
+  }
+  #title #chefs .chef .starpips i {
+    width: 10px;
+    height: 10px;
+  }
+  #title #chefs .chef .ctop {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    text-align: left;
+  }
+  #title #chefs .chef .pic {
+    width: 38px;
+    height: 38px !important;
+  }
+  #title #chefs .chef .pic img {
+    max-width: 38px;
+    max-height: 38px !important;
+  }
+  #title #chefs .chef .pic .chefph {
+    width: 34px;
+    height: 34px;
+    font-size: 18px;
+  }
+  #title #chefs .chef .chead {
+    align-items: flex-start;
+    min-width: 0;
+  }
+  #title #chefs .chef .nm {
+    font-size: 14px;
+    line-height: 1.1;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    word-break: normal;
+    overflow-wrap: break-word;
+  }
+  #title #chefs .chef .tt,
+  #title #chefs .chef .cbar {
+    display: none !important;
+  }
+  #title #chefs .chef .cbon {
+    font-size: 11px;
+    text-align: left;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+  #title #chefs .chef .pk {
+    min-height: 0;
+    font-size: 11.5px !important;
+    line-height: 1.16 !important;
+    text-align: left !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    word-break: normal;
+    overflow-wrap: break-word;
+  }
+  #title #chefs .chef .unlockbtn {
+    min-height: 28px;
+    font-size: 12px;
+    padding: 2px 7px;
+  }
+
+  /* #chefinfo stacked vertically on mobile, unclipped star upgrade button >= 44px */
+  #title #chefinfo {
+    flex-shrink: 0;
+    padding: 7px 9px;
+    gap: 5px;
+  }
+  #title #chefinfo .cihd {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+  }
+  #title #chefinfo .cileft {
+    flex: 0 0 auto;
+    width: 100%;
+    gap: 3px 6px;
+  }
+  #title #chefinfo .cihd b {
+    font-size: 15.5px;
+    flex-wrap: wrap;
+  }
+  #title #chefinfo .citt {
+    display: none;
+  }
+  #title #chefinfo .cipwr {
+    font-size: 12px;
+    line-height: 1.15;
+    width: 100%;
+  }
+  #title #chefinfo .ciright {
+    width: 100%;
+  }
+  #title #starup.starbtn {
+    width: 100%;
+    min-height: 44px;
+    padding: 6px 10px;
+    font-size: 14px;
+    justify-content: center;
+    flex-wrap: wrap;
+    white-space: normal;
+    line-height: 1.16;
+    text-align: center;
+  }
+  #title .starmax {
+    min-height: 36px;
+    justify-content: center;
+    width: 100%;
+  }
+  #title #chefinfo .cisk {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+  #title #chefinfo .cis {
+    padding: 3px 6px;
+    font-size: 12px;
+    line-height: 1.15;
+    align-items: flex-start;
+  }
+  #title #chefinfo .cis span {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    display: block;
+  }
+
+  /* Bottom action buttons always visible, >= 44px, never overflowing 360px width */
+  #title .trow {
+    flex-shrink: 0;
+    width: 100%;
+    margin-top: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  #title .trow .btn {
+    flex: 1 1 calc(50% - 4px);
+    min-width: 0 !important;
+    min-height: 46px;
+    padding: 7px 8px;
+    font-size: 15px !important;
+  }
+  #title #play {
+    order: -2;
+    font-size: 19px !important;
+    animation: none;
+  }
+  #title #coop {
+    order: -1;
+    font-size: 14.5px !important;
+  }
+
+  /* Panels: Kitchen, Armory, Stage Select, Level Up, Result, Pause, Lobby, Revive */
+  .ov.dim > .panel {
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100dvh - 20px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px 10px;
+    gap: 8px;
+  }
+  #shop .panel > .btn:last-child,
+  #book .panel > .btn:last-child {
+    margin-bottom: 0;
+    min-height: 46px;
+  }
+  #shop .phead {
+    padding-left: 0;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  #book .panel > .ttl.s:first-of-type {
+    padding: 0;
+  }
+  #shopgrid,
+  #armgrid,
+  #bookgrid,
+  #lobby .lplayers {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px;
+  }
+  .up, .arm, .rec, .stg, .lp {
+    min-width: 0;
+  }
+  .up {
+    min-height: 44px;
+  }
+  #stages .panel {
+    height: calc(100dvh - 20px);
+    max-height: calc(100dvh - 20px);
+    padding: 10px;
+  }
+  #stages .panel > .btn:last-child {
+    min-height: 46px;
+  }
+  #stages .panel > .ttl.s:first-of-type {
+    padding: 0 4px 0 108px !important;
+    font-size: clamp(20px, 5.8vw, 27px);
+  }
+  #stages .stagegrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .stg .endless {
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+  }
+  #lvup {
+    justify-content: safe center;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  #lvup .cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+  #lvup .card {
+    width: 100% !important;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 6px;
+  }
+  #lvup .row {
+    width: 100%;
+    display: flex;
+    gap: 8px;
+  }
+  #lvup .row .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 46px;
+    padding: 8px 10px;
+    font-size: 16px !important;
+  }
+  #result .rows {
+    grid-template-columns: 1fr !important;
+    gap: 2px 0;
+    font-size: 14px;
+  }
+  #result .rows div {
+    min-width: 0;
+  }
+  #result .rows b {
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  #result .rbtns {
+    gap: 6px;
+  }
+  #result .rbtns .btn {
+    min-height: 46px;
+    min-width: calc(50% - 4px);
+    font-size: 17px !important;
+    padding: 8px 10px;
+  }
+  #result .rbtns .btn.ok {
+    flex-basis: 100%;
+  }
+  #pause .prow {
+    width: 100%;
+    gap: 6px;
+  }
+  #pause .prow .btn {
+    flex: 1 1 calc(50% - 4px);
+    min-width: 0;
+    min-height: 46px;
+    padding: 6px 8px;
+    font-size: 15px !important;
+  }
+  #pause #resume,
+  #pause #quit {
+    width: 100%;
+    min-height: 48px !important;
+  }
+  #lobby .joinrow,
+  #lobby .linkrow {
+    flex-wrap: wrap;
+  }
+  #lobby .btn,
+  #reviveask .btn,
+  #chest .btn {
+    min-height: 46px;
+  }
+
+  /* Compact in-run HUD on portrait phones */
+  .xp {
+    height: 18px;
+  }
+  .xp span {
+    font-size: 14px;
+    line-height: 17px;
+  }
+  .hbarrow {
+    gap: 5px;
+    margin-top: 4px;
+    max-width: calc(100% - 62px);
+  }
+  .hbarrow #hpbar {
+    width: min(136px, 36vw);
+    height: 19px;
+  }
+  #hptxt {
+    font-size: 12px;
+  }
+  #ultbar {
+    width: min(106px, 28vw);
+    height: 19px;
+  }
+  #ulttxt {
+    font-size: 11px;
+  }
+  #hudchef {
+    height: 19px;
+    padding: 0 5px;
+    font-size: 11.5px;
+  }
+  .pbtn, #pausebtn {
+    top: calc(22px + env(safe-area-inset-top));
+    right: max(8px, env(safe-area-inset-right));
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
+    min-height: 46px;
+  }
+  .hrow {
+    padding-top: 4px;
+    padding-bottom: 4px;
+    gap: 4px;
+  }
+  .slot {
+    width: 30px;
+    height: 30px;
+  }
+  .slot.s2 {
+    width: 24px;
+    height: 24px;
+  }
+  .time {
+    font-size: 24px;
+    padding: 0 10px;
+  }
+  .cnt {
+    margin-right: 44px;
+    font-size: 15px;
+  }
+  #hint {
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 124px);
+    font-size: 15px;
+    padding: 8px 14px;
+  }
+}
+@media (max-width: 600px) and (max-height: 700px) {
+  #title #tbest { display: none !important; }
+  #title .logo { width: min(120px, 34vw); }
+}
+
+/* 5. Landscape Phones & Low-Height Screens (<= 480px tall, e.g. ~800x360, 667x375) */
+@media (max-height: 480px) {
+  .ov {
+    padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    gap: 5px;
+  }
+  #title {
+    justify-content: flex-start;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)) !important;
+    gap: 4px;
+  }
+  #sound, #questbtn {
+    top: max(6px, env(safe-area-inset-top));
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  #sound.tl {
+    left: max(10px, env(safe-area-inset-left));
+  }
+  #questbtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    left: calc(max(10px, env(safe-area-inset-left)) + 50px);
+  }
+  #questbox {
+    display: none;
+    left: max(10px, env(safe-area-inset-left));
+    top: calc(max(6px, env(safe-area-inset-top)) + 48px);
+    width: min(320px, calc(100vw - 20px));
+    max-height: calc(100dvh - 58px);
+    overflow-y: auto;
+    z-index: 20;
+  }
+  #questbox.on {
+    display: flex;
+  }
+  .tcoin:not(.in) {
+    top: max(6px, env(safe-area-inset-top));
+    right: max(10px, env(safe-area-inset-right));
+    min-height: 44px;
+    font-size: 18px;
+    padding: 3px 12px 3px 6px;
+  }
+
+  /* 2-column landscape title layout: scrollable >=64px hero cards on left, vertical #chefinfo on right, >=44px action dock at bottom */
+  #title .tbox {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(236px, 1fr);
+    grid-template-rows: auto minmax(148px, 1fr) auto;
+    gap: 5px 8px;
+    width: 100%;
+    max-width: 100%;
+    flex: 1 1 0;
+    height: auto;
+    min-height: 290px;
+    align-items: stretch;
+  }
+  #title .tagline,
+  #title #tbest {
+    display: none !important;
+  }
+  #title .logo {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+    align-self: center;
+    width: 84px;
+    height: 38px;
+    aspect-ratio: auto;
+    margin-left: 102px;
+  }
+  #title .logo .txt {
+    font-size: 18px;
+    padding-top: 2px;
+  }
+  #title #stagebtn {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: start;
+    align-self: center;
+    min-height: 44px;
+    min-width: 0;
+    width: calc(100% - 316px);
+    max-width: 360px;
+    margin-left: 194px;
+    margin-right: 120px;
+    padding: 4px 12px;
+    font-size: 14px;
+  }
+  #title #chefwrap {
+    grid-column: 1;
+    grid-row: 2;
+    min-height: 0;
+    height: 100%;
+    padding: 6px;
+    border-radius: 14px;
+    overflow: hidden;
+    align-items: stretch;
+  }
+  #title #chefprev,
+  #title #chefnext {
+    display: none !important;
+  }
+  #title #chefs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: none;
+    grid-auto-flow: row;
+    grid-auto-columns: unset;
+    gap: 6px;
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    scroll-snap-type: none;
+    padding: 2px;
+  }
+  #title #chefs .chef {
+    min-height: 72px;
+    padding: 5px 6px;
+    gap: 3px;
+    align-items: stretch;
+    scroll-snap-align: none;
+  }
+  #title #chefs .chef .crbar {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2px;
+    flex-wrap: nowrap;
+  }
+  #title #chefs .chef .crtag {
+    font-size: 8.5px;
+    padding: 0 4px;
+  }
+  #title #chefs .chef .starpips i {
+    width: 8.5px;
+    height: 8.5px;
+  }
+  #title #chefs .chef .ctop {
+    flex-direction: row;
+    align-items: center;
+    gap: 5px;
+    text-align: left;
+  }
+  #title #chefs .chef .pic {
+    width: 32px;
+    height: 32px !important;
+  }
+  #title #chefs .chef .pic img {
+    max-width: 32px;
+    max-height: 32px !important;
+  }
+  #title #chefs .chef .pic .chefph {
+    width: 30px;
+    height: 30px;
+    font-size: 16px;
+  }
+  #title #chefs .chef .chead {
+    align-items: flex-start;
+    min-width: 0;
+  }
+  #title #chefs .chef .nm {
+    font-size: 13px;
+    line-height: 1.08;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    word-break: normal;
+    overflow-wrap: break-word;
+  }
+  #title #chefs .chef .tt,
+  #title #chefs .chef .cbar {
+    display: none !important;
+  }
+  #title #chefs .chef .cbon {
+    font-size: 10px;
+    text-align: left;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+  #title #chefs .chef .pk {
+    min-height: 0;
+    font-size: 11px !important;
+    line-height: 1.12 !important;
+    text-align: left !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    word-break: normal;
+    overflow-wrap: break-word;
+  }
+  #title #chefs .chef .unlockbtn {
+    min-height: 26px;
+    font-size: 11px;
+    padding: 1px 6px;
+  }
+
+  #title #chefinfo {
+    grid-column: 2;
+    grid-row: 2;
+    min-height: 0;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    padding: 6px 8px;
+    gap: 4px;
+    justify-content: flex-start;
+  }
+  #title #chefinfo .cihd {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+  #title #chefinfo .cileft {
+    flex: 0 0 auto;
+    width: 100%;
+    gap: 2px 5px;
+  }
+  #title #chefinfo .cihd b {
+    font-size: 14.5px;
+    flex-wrap: wrap;
+  }
+  #title #chefinfo .citt {
+    display: none;
+  }
+  #title #chefinfo .cipwr {
+    font-size: 11.5px;
+    line-height: 1.14;
+    width: 100%;
+  }
+  #title #chefinfo .ciright {
+    width: 100%;
+  }
+  #title #starup.starbtn {
+    width: 100%;
+    min-height: 44px;
+    padding: 4px 8px;
+    font-size: 13px;
+    justify-content: center;
+    flex-wrap: wrap;
+    white-space: normal;
+    line-height: 1.12;
+    text-align: center;
+  }
+  #title #starup.starbtn small {
+    display: inline;
+    font-size: 10.5px;
+  }
+  #title #chefinfo .cisk {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 3px;
+  }
+  #title #chefinfo .cis {
+    padding: 3px 6px;
+    font-size: 11.5px;
+    line-height: 1.14;
+    align-items: flex-start;
+  }
+  #title #chefinfo .cis span {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    display: block;
+    -webkit-line-clamp: unset;
+  }
+
+  #title .trow {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 7px;
+    width: 100%;
+    margin-top: 0;
+  }
+  #title .trow .btn {
+    flex: 1 1 0;
+    min-width: 0 !important;
+    min-height: 44px;
+    padding: 5px 10px;
+    font-size: 15.5px !important;
+    order: 0;
+  }
+  #title #play {
+    flex: 1.25 1 0;
+    min-height: 44px;
+    font-size: 18.5px !important;
+    animation: none;
+  }
+  #title #coop {
+    flex: 1.25 1 0;
+  }
+
+  /* Landscape secondary panels: >= 44px buttons, scrollable, zero overflow */
+  .ov.dim > .panel {
+    max-height: calc(100dvh - 12px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding: 8px 12px 10px;
+  }
+  .panel .btn,
+  #shopclose,
+  #bookclose,
+  #stageclose,
+  #pause .btn,
+  #result .rbtns .btn,
+  #lobby .btn,
+  #reviveask .btn,
+  #chest .btn {
+    min-height: 44px !important;
+  }
+  #shopgrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .up, .arm, .rec, .stg, .lp {
+    min-width: 0;
+  }
+  .up {
+    min-height: 44px;
+  }
+  #lvup {
+    justify-content: safe center;
+    overflow-y: auto;
+    overflow-x: hidden;
+    gap: 4px;
+  }
+  #lvup .psub {
+    display: none;
+  }
+  #lvup .cards {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+    width: 100%;
+    max-width: 860px;
+    justify-content: center;
+  }
+  #lvup .card {
+    flex: 1 1 0;
+    width: auto !important;
+    max-width: 205px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 6px 7px;
+    gap: 2px;
+  }
+  #lvup .card .ic {
+    height: 40px !important;
+  }
+  #lvup .card .ic img,
+  #lvup .card .ic .ico {
+    max-height: 40px !important;
+    width: 40px;
+    height: 40px;
+  }
+  #lvup .card .nm {
+    font-size: 16px;
+  }
+  #lvup .card .tx {
+    font-size: 12px !important;
+    line-height: 1.14;
+  }
+  #lvup .row .btn {
+    min-height: 44px !important;
+    padding: 6px 16px;
+    font-size: 16px !important;
+  }
+  #result .rows {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 1px 14px;
+  }
+  #result .rows div {
+    min-width: 0;
+  }
+
+  /* Compact landscape HUD + bottom-left thumb joystick */
+  .xp {
+    height: 16px;
+  }
+  .xp span {
+    font-size: 13px;
+    line-height: 15px;
+  }
+  .hbarrow {
+    margin-top: 3px;
+    gap: 5px;
+  }
+  .hbarrow #hpbar {
+    height: 18px;
+    width: min(175px, 26vw);
+  }
+  #ultbar {
+    height: 18px;
+    width: min(138px, 23vw);
+  }
+  .pbtn, #pausebtn {
+    top: calc(20px + env(safe-area-inset-top));
+    right: max(8px, env(safe-area-inset-right));
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .hrow {
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
+  .time {
+    font-size: 22px;
+    padding: 0 10px;
+  }
+  .slot {
+    width: 28px;
+    height: 28px;
+  }
+  .slot.s2 {
+    width: 22px;
+    height: 22px;
+  }
+  .vjoy {
+    left: max(14px, calc(env(safe-area-inset-left) + 10px));
+    bottom: max(10px, calc(env(safe-area-inset-bottom) + 8px));
+    width: 98px;
+    height: 98px;
+  }
+  .vjknob {
+    width: 44px;
+    height: 44px;
+  }
+  #bossbar.boss {
+    width: min(310px, 42vw);
+    bottom: max(6px, env(safe-area-inset-bottom));
+  }
+  #hint {
+    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 48px);
+    max-width: min(380px, calc(100vw - 240px));
+    font-size: 14px;
+    padding: 6px 12px;
+  }
+  .tapstart {
+    top: calc(max(6px, env(safe-area-inset-top)) + 66px);
+    font-size: 14.5px;
+    padding: 6px 14px;
+  }
+}
+@media (max-height: 480px) and (max-width: 600px) {
+  #title .tbox {
+    grid-template-columns: minmax(0, 1.15fr) minmax(195px, 1fr);
+  }
+  #title .logo {
+    display: none !important;
+  }
+  #title #stagebtn {
+    margin-left: 102px;
+    width: calc(100% - 220px);
+  }
+  #title #chefs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #title .trow .btn {
+    font-size: 13.5px !important;
+    padding: 4px 6px;
+  }
+  #shopgrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
 
 

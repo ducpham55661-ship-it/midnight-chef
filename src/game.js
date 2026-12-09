@@ -38,7 +38,7 @@
   const PCOL = ['#ffd23e', '#4cc9ff', '#7dff6a', '#ff7ad9'];
 
   // ================= save =================
-  const DEF = { ver: 1, coins: 0, chef: 'rico', chefs: ['rico'], stars: {}, shop: {}, best: 0, wins: 0, runs: 0, kills: 0, sound: true, name: '', stage: 0, cleared: [], bestBy: {}, endless: false, bestEndless: {}, quest: null, gift: false, wk: {}, bestLvl: 0, bossesTotal: 0 };
+  const DEF = { ver: 1, coins: 0, chef: 'rico', chefs: ['rico'], stars: {}, shop: {}, best: 0, wins: 0, runs: 0, kills: 0, sound: true, name: '', stage: 0, cleared: [], bestBy: {}, endless: false, bestEndless: {}, quest: null, gift: false, wk: {}, bestLvl: 0, bossesTotal: 0, played: false };
   let S = { ...DEF };
   const PORTAL = window.MC_PORTAL || null;
   const store = { get: (k) => { try { return PORTAL && PORTAL.saveGet ? PORTAL.saveGet(k) : localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { if (PORTAL && PORTAL.saveSet) PORTAL.saveSet(k, v); else localStorage.setItem(k, v); } catch (e) { /* private mode */ } } };
@@ -56,7 +56,7 @@
   S.stageRuns = obj(S.stageRuns); for (const k of Object.keys(S.stageRuns)) S.stageRuns[k] = Math.max(0, num(S.stageRuns[k], 0));
   if (S.quest !== null && (typeof S.quest !== 'object' || !Array.isArray(S.quest.list) || S.quest.list.length < 3 || S.quest.list.some((q) => !q || typeof q !== 'object' || !D.QUESTS.some((d) => d.id === q.id) || !(num(q.goal, 0) > 0) || !Number.isFinite(+q.prog)))) S.quest = null;
   for (const o of [S.bestBy, S.bestEndless]) for (const k of Object.keys(o)) o[k] = Math.max(0, num(o[k], 0));
-  S.best = num(S.best, 0); S.kills = num(S.kills, 0); S.loseStreak = obj(S.loseStreak); for (const k of Object.keys(S.loseStreak)) S.loseStreak[k] = clamp(Math.floor(num(S.loseStreak[k], 0)), 0, 9);
+  S.best = num(S.best, 0); S.kills = num(S.kills, 0); S.played = !!S.played; S.loseStreak = obj(S.loseStreak); for (const k of Object.keys(S.loseStreak)) S.loseStreak[k] = clamp(Math.floor(num(S.loseStreak[k], 0)), 0, 9);
   if (S.streak !== undefined) { const st = obj(S.streak); S.streak = { ...st, n: clamp(Math.floor(num(st.n, 0)), 0, 7), last: typeof st.last === 'string' ? st.last : '', gift: num(st.gift, 0) }; }
   while (S.stage > 0 && !S.cleared.includes(D.STAGES[S.stage - 1].id)) S.stage--; // never start on a stage that is still locked
   for (const c of D.CHEFS) if (c.req && S.cleared.includes(c.req) && !S.chefs.includes(c.id)) S.chefs.push(c.id);
@@ -211,7 +211,30 @@
   const spawnR = () => Math.max(Math.hypot(W, H) / ZOOM / 2, 620) + 60;
 
   // ================= input =================
-  const keys = {}; const joy = { on: false, ox: 0, oy: 0, x: 0, y: 0, id: null };
+  const keys = {}; const joy = { on: false, fixed: false, ox: 0, oy: 0, x: 0, y: 0, id: null };
+  const vjoyEl = $('#vjoy'), vjKnob = $('#vjknob');
+  function updateVJoy() {
+    if (!vjoyEl || !vjKnob) return;
+    vjoyEl.classList.toggle('act', !!joy.on);
+    if (!joy.on) { vjKnob.style.transform = 'translate3d(0,0,0)'; return; }
+    const dx = joy.x - joy.ox, dy = joy.y - joy.oy, d = Math.hypot(dx, dy), maxR = 30, m = d > maxR ? maxR / d : 1;
+    vjKnob.style.transform = `translate3d(${(dx * m).toFixed(1)}px,${(dy * m).toFixed(1)}px,0)`;
+  }
+  let audioUnlocked = false;
+  function unlockAudio() {
+    AU.resume();
+    audioUnlocked = true;
+    const ts = $('#tapstart');
+    if (ts && ts.classList.contains('on')) ts.classList.remove('on');
+  }
+  for (const evn of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) {
+    addEventListener(evn, unlockAudio, { capture: true, passive: true });
+  }
+  if ($('#tapstart')) $('#tapstart').onclick = () => { unlockAudio(); AU.play('click'); };
+  addEventListener('dragstart', (e) => { if (!e.target || e.target.tagName !== 'INPUT') e.preventDefault(); });
+  addEventListener('selectstart', (e) => { if (!e.target || e.target.tagName !== 'INPUT') e.preventDefault(); });
+  addEventListener('dblclick', (e) => { e.preventDefault(); }, { passive: false });
+  addEventListener('gesturestart', (e) => { e.preventDefault(); }, { passive: false });
   addEventListener('keydown', (e) => {
     if (e.target && e.target.tagName === 'INPUT') return; keys[e.code] = true;
     if (G && /^(Arrow|Space)/.test(e.code)) e.preventDefault(); // don't scroll the portal page around the game
@@ -223,19 +246,27 @@
     }
     const dg = /^Digit([1-4])$/.exec(e.code); if (dg && $('#lvup').classList.contains('on')) { const b = document.querySelectorAll('#lvup .card')[+dg[1] - 1]; if (b) pickCard(+b.dataset.i); }
   });
-  const releaseAll = () => { for (const k in keys) keys[k] = false; joy.on = false; joy.id = null; };
+  const releaseAll = () => { for (const k in keys) keys[k] = false; joy.on = false; joy.fixed = false; joy.id = null; updateVJoy(); };
   addEventListener('blur', releaseAll);
   addEventListener('keyup', (e) => { keys[e.code] = false; });
-  const ptrDown = (x, y, id) => { if (!G || (G.paused && !G.net)) return; joy.on = true; joy.ox = joy.x = x; joy.oy = joy.y = y; joy.id = id; AU.resume(); };
-  cv.addEventListener('pointerdown', (e) => { e.preventDefault(); ptrDown(e.clientX, e.clientY, e.pointerId); });
-  addEventListener('pointermove', (e) => { if (joy.on && e.pointerId === joy.id) { joy.x = e.clientX; joy.y = e.clientY; } });
-  const ptrUp = (e) => { if (e.pointerId === joy.id) { joy.on = false; joy.id = null; } };
+  const ptrDown = (x, y, id, fixed) => { if (!G || (G.paused && !G.net)) return; joy.on = true; joy.fixed = !!fixed; joy.ox = joy.x = x; joy.oy = joy.y = y; joy.id = id; unlockAudio(); updateVJoy(); };
+  if (vjoyEl) vjoyEl.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    if (!G || (G.paused && !G.net)) return;
+    const r = vjoyEl.getBoundingClientRect();
+    joy.on = true; joy.fixed = true; joy.ox = r.left + r.width / 2; joy.oy = r.top + r.height / 2; joy.x = e.clientX; joy.y = e.clientY; joy.id = e.pointerId;
+    try { vjoyEl.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    unlockAudio(); updateVJoy();
+  });
+  cv.addEventListener('pointerdown', (e) => { e.preventDefault(); ptrDown(e.clientX, e.clientY, e.pointerId, false); });
+  addEventListener('pointermove', (e) => { if (joy.on && e.pointerId === joy.id) { joy.x = e.clientX; joy.y = e.clientY; updateVJoy(); } });
+  const ptrUp = (e) => { if (e.pointerId === joy.id) { joy.on = false; joy.fixed = false; joy.id = null; updateVJoy(); } };
   addEventListener('pointerup', ptrUp); addEventListener('pointercancel', ptrUp);
   function inputDir() {
     let x = 0, y = 0;
     if (keys.KeyA || keys.ArrowLeft) x -= 1; if (keys.KeyD || keys.ArrowRight) x += 1;
     if (keys.KeyW || keys.ArrowUp) y -= 1; if (keys.KeyS || keys.ArrowDown) y += 1;
-    if (joy.on) { const dx = joy.x - joy.ox, dy = joy.y - joy.oy, d = Math.hypot(dx, dy); if (d > 6) { const m = Math.min(1, d / 50); x = dx / d * m; y = dy / d * m; } }
+    if (joy.on) { const dx = joy.x - joy.ox, dy = joy.y - joy.oy, d = Math.hypot(dx, dy); if (d > 6) { const m = Math.min(1, d / (joy.fixed ? 36 : 50)); x = dx / d * m; y = dy / d * m; } }
     const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } return [x, y];
   }
 
@@ -5344,7 +5375,7 @@
     for (const P of G.players) if (P !== G.p) { pointer(P.x, P.y, P.down ? '#ff6b7a' : P.col); if (P.down && !G.p.down) { const bx = (P.x - camX) * ZOOM, by = (P.y - camY) * ZOOM; const a = Math.atan2(by - H / 2, bx - W / 2), r = Math.min(W, H) / 2 - 64; const off = bx < 0 || by < 0 || bx > W || by > H; const tx = off ? W / 2 + Math.cos(a) * r : bx, ty = off ? H / 2 + Math.sin(a) * r : by - 60; cx.font = '17px "Lilita One", sans-serif'; cx.textAlign = 'center'; cx.lineWidth = 5; cx.strokeStyle = '#1a0b16'; cx.strokeText('REVIVE ' + (P.name || ''), tx, ty); cx.fillStyle = '#ff6b7a'; cx.fillText('REVIVE ' + (P.name || ''), tx, ty); } }
     for (const e of G.en) if (e.elite) pointer(e.x, e.y, '#ffb400'); // elites carry chests: always show where they are
     for (const o of G.drops) if (o.k === 'chest' || o.k === 'chest2') pointer(o.x, o.y, '#ffd23e');
-    if (joy.on && !BOT) {
+    if (joy.on && !joy.fixed && !BOT) {
       const dx = joy.x - joy.ox, dy = joy.y - joy.oy, d = Math.hypot(dx, dy), m = Math.min(1, 50 / (d || 1));
       cx.globalAlpha = 0.5; cx.fillStyle = '#ffffff22'; cx.strokeStyle = '#ffffff88'; cx.lineWidth = 3; cx.beginPath(); cx.arc(joy.ox, joy.oy, 54, 0, TAU); cx.fill(); cx.stroke();
       cx.globalAlpha = 0.85; cx.fillStyle = '#ffffff'; cx.beginPath(); cx.arc(joy.ox + dx * m, joy.oy + dy * m, 24, 0, TAU); cx.fill(); cx.globalAlpha = 1;
@@ -6963,11 +6994,11 @@
   function renderQuests() {
     const box = $('#questbox'); if (!box) return; const sn = S.streak && S.streak.n ? S.streak.n : 0;
     const canDouble = S.streak && S.streak.last === today() && !S.streak.doubled && S.streak.gift && PORTAL && PORTAL.hasAds && !PORTAL.isAdBlocked;
-    box.innerHTML = `<div class="qh">DAILY QUESTS${sn ? ` · 🔥 Day ${sn}` : ''}</div>${canDouble ? `<button class="btn ad dbl" id="dbl">🎬 Double today's bonus (+${S.streak.gift})</button>` : ''}` + quests().map((q) => `<div class="q ${q.done ? 'done' : ''}"><div class="qt">${esc(questText(q))}</div><div class="qp"><i style="width:${clamp(q.prog / q.goal, 0, 1) * 100}%"></i></div><div class="qr">${q.done ? '✅' : `${iconHTML('coin', '🪙')} ${questReward(q)}`}</div></div>`).join('');
+    box.innerHTML = `<div class="qh"><span>DAILY QUESTS${sn ? ` · 🔥 Day ${sn}` : ''}</span><button type="button" class="qclose" aria-label="Close">✖</button></div>${canDouble ? `<button class="btn ad dbl" id="dbl">🎬 Double today's bonus (+${S.streak.gift})</button>` : ''}` + quests().map((q) => `<div class="q ${q.done ? 'done' : ''}"><div class="qt">${esc(questText(q))}</div><div class="qp"><i style="width:${clamp(q.prog / q.goal, 0, 1) * 100}%"></i></div><div class="qr">${q.done ? '✅' : `${iconHTML('coin', '🪙')} ${questReward(q)}`}</div></div>`).join('');
     const btn = $('#questbtn'); if (btn) { btn.textContent = '📋'; btn.title = `Daily Quests ${quests().filter((q) => q.done).length}/3`; btn.classList.toggle('dot', quests().some((q) => !q.done)); }
   }
   function showResult(r) {
-    G.over = true; AU.music(false); if (AU.heartbeat) AU.heartbeat(false); AU.play(r.win ? 'win' : 'lose'); if (PORTAL) PORTAL.gameplayStop();
+    G.over = true; releaseAll(); if ($('#tapstart')) hide('#tapstart'); AU.music(false); if (AU.heartbeat) AU.heartbeat(false); AU.play(r.win ? 'win' : 'lose'); if (PORTAL) PORTAL.gameplayStop();
     const st = D.STAGES[r.si | 0] || D.STAGES[0], n = r.n || 1, share = n > 1 && !r.win ? 0.7 : 1; // co-op: a win keeps the full team loot
     const myChefId = (G && G.p && G.p.chef) || S.chef;
     const greed = 1 + (myChefId === 'marco' ? 0.25 : 0) + 0.05 * lvx(S.shop, 'greed'), mult = greed * st.coin * (r.win ? 1.2 : 1), bonus = Math.floor(r.K / 5), surv = Math.floor(Math.min(r.T, 600));
@@ -6982,7 +7013,7 @@
     if (ROLE !== 'guest' && (r.n || 1) === 1) { S.loseStreak = S.loseStreak && typeof S.loseStreak === 'object' ? S.loseStreak : {}; const ls = Math.max(0, num(S.loseStreak[st.id], 0) | 0); S.loseStreak[st.id] = r.win ? 0 : r.T >= 60 && !r.quit ? Math.min(9, ls + 1) : ls; }
     if (r.win) { S.wins++; if (!S.cleared.includes(st.id)) { S.cleared.push(st.id); const nx = D.STAGES[(r.si | 0) + 1]; if (nx) unlocked = nx; } }
     // coins are banked right away, so closing the tab or a new co-op round can never lose them
-    S.coins += earned + gift + qs.got; if (unlocked && ROLE !== 'guest') S.stage = (r.si | 0) + 1; save();
+    S.played = true; S.coins += earned + gift + qs.got; if (unlocked && ROLE !== 'guest') S.stage = (r.si | 0) + 1; save();
     const el = $('#result'), tt = el.querySelector('.ttl');
     tt.textContent = r.win ? (r.en ? 'ENDLESS OVER!' : 'VICTORY!') : r.quit ? 'RUN ENDED' : (n > 1 ? 'TEAM KNOCKED OUT!' : 'KNOCKED OUT!'); tt.className = 'ttl ' + (r.win ? 'win' : 'lose');
     const newW = unlockedList(S).filter((id) => !unlBefore.includes(id));
@@ -7051,19 +7082,20 @@
   function syncChefCarousel(scrollSel) {
     const el = $('#chefs'), wrap = $('#chefwrap'), prev = $('#chefprev'), next = $('#chefnext');
     if (!el) return;
-    const maxS = Math.max(0, el.scrollWidth - el.clientWidth);
-    const hasScroll = maxS > 6;
-    if (scrollSel && hasScroll) {
+    const maxS = Math.max(0, el.scrollWidth - el.clientWidth), maxY = Math.max(0, el.scrollHeight - el.clientHeight);
+    const hasScroll = maxS > 6, hasScrollY = maxY > 6;
+    if (scrollSel) {
       const sel = el.querySelector('.chef.sel');
-      if (sel) el.scrollLeft = clamp(sel.offsetLeft - (el.clientWidth - sel.offsetWidth) / 2, 0, maxS);
+      if (sel && hasScroll) el.scrollLeft = clamp(sel.offsetLeft - (el.clientWidth - sel.offsetWidth) / 2, 0, maxS);
+      if (sel && hasScrollY) el.scrollTop = clamp(sel.offsetTop - (el.clientHeight - sel.offsetHeight) / 2, 0, maxY);
     }
     const moreL = hasScroll && el.scrollLeft > 6, moreR = hasScroll && el.scrollLeft < maxS - 6;
-    if (wrap) { wrap.classList.toggle('scrollable', hasScroll); wrap.classList.toggle('more-l', moreL); wrap.classList.toggle('more-r', moreR); }
+    if (wrap) { wrap.classList.toggle('scrollable', hasScroll || hasScrollY); wrap.classList.toggle('more-l', moreL); wrap.classList.toggle('more-r', moreR); }
     if (prev) prev.disabled = !moreL;
     if (next) next.disabled = !moreR;
   }
   function menu() {
-    show('#title'); hide('#hud'); hide('#lobby');
+    show('#title'); hide('#hud'); hide('#lobby'); if ($('#tapstart')) hide('#tapstart');
     previewChefId = null;
     $('#tcoins').textContent = fmtN(S.coins); { const st0 = D.STAGES[S.stage] || D.STAGES[0], fb = D.ENEMIES[st0.bosses[2]].name, bb = S.bestBy[st0.id]; $('#tbest').textContent = bb ? `Best here: ${fmtT(bb)}${S.cleared.includes(st0.id) ? ' · Cleared ✅' : ` · Beat the ${fb}!`}` : `Survive 5:00 and beat the ${fb}!`; }
     $('#chefs').innerHTML = D.CHEFS.map((c) => {
@@ -7105,7 +7137,7 @@
   $('#stagebtn').onclick = () => { AU.resume(); AU.play('click'); openStages(); };
   $('#stageclose').onclick = () => { AU.play('click'); hide('#stages'); menu(); };
   $('#stagegrid').addEventListener('click', (e) => { if (e.target.closest('.endless')) { const p = $('#stagegrid') || $('#stages .panel'), st0 = p ? p.scrollTop : 0; S.endless = !S.endless; save(); AU.play('click'); renderStages(); if (p) p.scrollTop = st0; return; } const b = e.target.closest('.stg'); if (!b) return; const i = +b.dataset.s; if (!stageOpen(i)) { toast(`Beat ${D.STAGES[i - 1].name} first!`); AU.play('hurt'); return; } S.stage = i; save(); AU.play('pick'); hide('#stages'); menu(); });
-  function toMenu(msg) { G = null; ROLE = 'solo'; AU.music(false); for (const s of ['#hud', '#lvup', '#chest', '#wait', '#pause', '#result', '#lobby']) hide(s); menu(); if (msg) toast(msg); }
+  function toMenu(msg) { G = null; ROLE = 'solo'; releaseAll(); if ($('#tapstart')) hide('#tapstart'); AU.music(false); for (const s of ['#hud', '#lvup', '#chest', '#wait', '#pause', '#result', '#lobby']) hide(s); menu(); if (msg) toast(msg); }
   let buyAsk = null;
   $('#chefs').addEventListener('scroll', () => syncChefCarousel(false), { passive: true });
   addEventListener('resize', () => syncChefCarousel(false));
@@ -7149,7 +7181,7 @@
     S.chef = c.id; save(); menu();
   });
   function beginRun(list, si) {
-    AU.resume(); AU.play('pick'); for (const s of ['#title', '#shop', '#lobby', '#result']) hide(s);
+    releaseAll(); AU.resume(); AU.play('pick'); for (const s of ['#title', '#shop', '#lobby', '#result']) hide(s);
     const si2 = si !== undefined ? si : S.stage;
     newRun(list, si2); G.endless = !!(S.endless && S.cleared.includes(D.STAGES[si2].id)); show('#hud'); if (PORTAL) PORTAL.gameplayStart(); if (AU.setTrack) AU.setTrack('run'); showHint(); renderLoadout(); acc = 0; lastT = performance.now();
     AU.music(true, () => (G ? G.t / D.RUN_TIME : 0));
@@ -7326,6 +7358,7 @@
   $('#bookclose').onclick = () => { AU.play('click'); hide('#book'); };
   document.addEventListener('pointerdown', (e) => { const qb = $('#questbox'); if (qb && qb.classList.contains('on') && !e.target.closest('#questbox, #questbtn')) qb.classList.remove('on'); });
   if ($('#questbtn')) $('#questbtn').onclick = () => { AU.resume(); $('#questbox').classList.toggle('on'); };
+  if ($('#questbox')) $('#questbox').addEventListener('click', (e) => { if (e.target.closest('.qclose')) { AU.play('click'); $('#questbox').classList.remove('on'); } });
   function boot() {
     // the portal SDK must be ready before we read the save (CrazyGames keeps it in SDK.data) and before loading events
     const portalReady = PORTAL ? PORTAL.init().then(() => {
@@ -7336,7 +7369,7 @@
         else { let old = null; try { old = localStorage.getItem(SAVE_KEY); } catch (e) { /* none */ } if (old) PORTAL.saveSet(SAVE_KEY, old); }
         repairSave();
       }
-      if (S.name.startsWith('Chef') && PORTAL.getUserName) PORTAL.getUserName().then((n) => { if (n) { S.name = cleanName(n) || S.name; save(); } });
+      if (S.name.startsWith('Chef') && PORTAL.getUserName) PORTAL.getUserName().then((n) => { if (n) { S.name = cleanName(n) || S.name; if (S.played || S.runs > 0 || S.coins > 0) save(); } });
     }).catch(() => {}) : Promise.resolve();
     let portalOk = false; portalReady.then(() => { portalOk = true; });
     if (ART.coin) document.documentElement.style.setProperty('--coin', `url(${new URL(ART.coin, location.href).href})`);
@@ -7347,10 +7380,25 @@
       bar.style.width = `${total ? (loaded / total) * 100 : 100}%`;
       if (loaded < total || !portalOk) return;
       if (!fxWarmed) { fxWarmed = true; for (const k of FX_KEYS) if (ok(k)) fxImg(k, 160); }
-      clearInterval(iv); hide('#loading'); if ((PORTAL && PORTAL.name === 'poki') || window.MC_NET_OFF) { $('#coop').style.display = 'none'; $('.tagline').innerHTML = 'Smash the snack swarm, unlock <b>24 weapons</b> and beat 16 stages!'; } menu(); if (PORTAL) PORTAL.loadingStop();
+      clearInterval(iv); hide('#loading');
+      if ((PORTAL && PORTAL.name === 'poki') || window.MC_NET_OFF) { $('#coop').style.display = 'none'; $('.tagline').innerHTML = 'Smash the snack swarm, unlock <b>24 weapons</b> and beat 16 stages!'; }
       const solo = !!window.MC_NET_OFF; // solo-only build (Poki): ignore every invite path
-      if (!solo && PORTAL && PORTAL.isInstantMultiplayer && !Q.get('room')) { openLobby(); createRoom(); }
       const inv = !solo && PORTAL && PORTAL.getInviteRoom ? PORTAL.getInviteRoom() : null;
+      const hasInvite = !solo && ((PORTAL && PORTAL.isInstantMultiplayer && !Q.get('room')) || inv || Q.get('room') || Q.get('host'));
+      const neverPlayed = !S.played && S.runs === 0 && S.best === 0 && S.wins === 0 && S.kills === 0 && S.coins === 0 && !(S.cleared && S.cleared.length) && !S.gift && !S.streak && !S.quest && !Object.values(S.shop || {}).some((v) => v > 0);
+      if (!BOT && !TRY && !Q.has('autostart') && !hasInvite && neverPlayed) {
+        if (PORTAL) PORTAL.loadingStop();
+        $('#sound').textContent = S.sound ? '🔊' : '🔇';
+        AU.setOn(S.sound); AU.setSfx(S.sfx !== false); AU.setMusic(S.music !== false); musicLabel();
+        S.chef = 'rico'; S.stage = 0; S.played = true; save();
+        ROLE = 'solo';
+        beginRun([me()], 0);
+        const hasAct = !!(navigator.userActivation && navigator.userActivation.hasBeenActive);
+        if (S.sound !== false && !audioUnlocked && !hasAct && $('#tapstart')) show('#tapstart');
+        return;
+      }
+      menu(); if (PORTAL) PORTAL.loadingStop();
+      if (!solo && PORTAL && PORTAL.isInstantMultiplayer && !Q.get('room')) { openLobby(); createRoom(); }
       if (inv && !Q.get('room')) { openLobby(); $('#lcodein').value = inv; joinRoom(inv); }
       else if (!solo && Q.get('room')) { openLobby(); $('#lcodein').value = Q.get('room'); joinRoom(Q.get('room')); }
       else if (!solo && Q.get('host')) { openLobby(); createRoom(); }
