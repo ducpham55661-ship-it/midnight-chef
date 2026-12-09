@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Midnight Chef: Snack Swarm</title>
+<meta name="description" content="4-player co-op food survivor: team up with friends to survive 5 minutes against a swarm of angry street food. Auto-attack, unlock 24 weapons, evolve them, open chests, upgrade your kitchen and beat 16 stages.">
+<meta name="theme-color" content="#2b2f6b">
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="loading" class="ov on"><div class="ldbox"><div class="lt">MIDNIGHT CHEF</div><div class="lbar"><i id="loadbar"></i></div></div></div>
+
+<!-- title -->
+<div id="title" class="ov">
+  <div class="cover"></div>
+  <div id="questbox" class="questbox"></div>
+  <div class="tbox">
+    <div class="logo"></div>
+    <div class="tagline">Fight the snack swarm solo, or team up online in <b>4-player co-op</b>!</div>
+    <div id="tbest" class="best"></div>
+    <button id="stagebtn" class="stagebtn"></button>
+    <div id="chefwrap" class="chefwrap">
+      <button id="chefprev" class="chefnav prev" type="button" aria-label="Previous chefs"><span data-ic="back"></span></button>
+      <div id="chefs" class="chefs"></div>
+      <button id="chefnext" class="chefnav next" type="button" aria-label="More chefs"><span data-ic="next"></span></button>
+    </div>
+    <div id="chefinfo" class="chefinfo"></div>
+    <div class="trow">
+      <button id="shopbtn" class="btn b2">🍳 Kitchen</button>
+      <button id="bookbtn" class="btn b2">🗡️ Armory</button>
+      <button id="play" class="btn big"><span data-ic="play"></span>PLAY</button>
+      <button id="coop" class="btn b4 coopbig">👥 4-Player Co-op</button>
+    </div>
+  </div>
+  <div class="tcoin"><span class="ci"></span><b id="tcoins">0</b></div>
+  <button id="sound" class="round tl">🔊</button>
+  <button id="questbtn" class="round" aria-label="Daily Quests">📋</button>
+</div>
+
+<!-- kitchen shop -->
+<div id="shop" class="ov dim">
+  <div class="panel">
+    <div class="phead"><div class="ttl s">THE KITCHEN</div><div class="tcoin in"><span class="ci"></span><b id="scoins">0</b></div></div>
+    <div class="psub">Permanent upgrades. They stay forever!</div>
+    <div id="shopgrid" class="shopgrid"></div>
+    <button id="shopclose" class="btn b3"><span data-ic="back"></span>Back</button>
+  </div>
+</div>
+
+<!-- cookbook -->
+<div id="book" class="ov dim">
+  <div class="panel">
+    <div class="ttl s">ARMORY</div>
+    <div class="psub" id="armcount"></div>
+    <div id="armgrid" class="armgrid"></div>
+    <div class="ttl s sm2">COOKBOOK · EVOLUTIONS</div>
+    <div class="psub" id="bookcount"></div>
+    <div id="bookgrid" class="bookgrid"></div>
+    <button id="bookclose" class="btn b3"><span data-ic="back"></span>Back</button>
+  </div>
+</div>
+
+<!-- stage select -->
+<div id="stages" class="ov dim">
+  <div class="panel">
+    <div class="ttl s">CHOOSE A STAGE</div>
+    <div class="psub">Win a stage to unlock the next one. Harder stages pay more coins!</div>
+    <div id="stagegrid" class="stagegrid"></div>
+    <button id="stageclose" class="btn b3"><span data-ic="back"></span>Back</button>
+  </div>
+</div>
+
+<!-- co-op lobby -->
+<div id="lobby" class="ov dim">
+  <div class="panel sm lobbyp">
+    <div class="ttl s">PLAY WITH FRIENDS</div>
+    <div class="psub">Up to 4 chefs. Everyone fights the same swarm.</div>
+    <label class="lname">Your name <input id="lname" maxlength="12" autocomplete="off"></label>
+    <div class="pre">
+      <button id="lcreate" class="btn big">Create Room</button>
+      <div class="or">or join a friend</div>
+      <div class="joinrow"><input id="lcodein" maxlength="5" placeholder="CODE" autocomplete="off"><button id="ljoin" class="btn big">Join</button></div>
+    </div>
+    <div class="room">
+      <div class="codebox">Room code <b id="lcode">-----</b></div>
+      <div class="linkrow"><input id="llink" readonly><button id="lcopy" class="btn b2"><span data-ic="link"></span>Copy link</button></div>
+      <div id="lplayers" class="lplayers"></div>
+      <button id="lstart" class="btn big">START</button>
+      <div id="lwait" class="psub">Waiting for the host to start…</div>
+    </div>
+    <div id="lstatus" class="lstatus"></div>
+    <button id="lback" class="btn danger"><span data-ic="leave"></span>Leave</button>
+  </div>
+</div>
+
+<!-- in-run HUD -->
+<div id="hud" class="ov hud">
+  <div class="xp"><i id="xpfill"></i><span id="lv">LV 1</span></div>
+  <div class="hbarrow">
+    <div id="hudchef" class="hudchef"></div>
+    <div id="hpbar"><i id="hpfill"></i><span id="hptxt"></span></div>
+    <div id="ultbar"><span id="ultic"></span><div class="utrack"><i id="ultfill"></i><span id="ulttxt">ULT 0%</span></div></div>
+  </div>
+  <div class="hrow">
+    <div id="loadout" class="loadout"></div>
+    <div id="time" class="time">00:00</div>
+    <div class="cnt"><span>💀 <b id="kills">0</b></span><span><span class="ci sm"></span> <b id="coins">0</b></span></div>
+  </div>
+  <div id="team" class="team"></div>
+  <div id="bossbar" class="boss"><div class="bhead"><div id="bossname">Boss</div><div id="bosshp"></div></div><div class="bb"><i id="bosslag"></i><i id="bossfill"></i></div></div>
+  <button id="pausebtn" class="round pbtn">❚❚</button>
+  <div id="fps" class="fps"></div>
+</div>
+
+<!-- level up -->
+<div id="lvup" class="ov dim">
+  <div class="ttl">LEVEL UP!</div>
+  <div class="psub">Pick one</div>
+  <div id="lvtimer"><i></i></div>
+  <div class="cards"></div>
+  <div class="row"><button id="reroll" class="btn b2"><span data-ic="reroll"></span><span class="rrt">Reroll</span></button><button id="skip" class="btn b3"><span data-ic="skip"></span>Skip +10 🪙</button></div>
+</div>
+
+<div id="wait" class="waitbox">Waiting for teammates to pick…</div>
+<div id="chestmini" class="chestmini"></div>
+
+<!-- chest -->
+<div id="chest" class="ov dim">
+  <div class="ttl">TREASURE CHEST!</div>
+  <div class="chestimg"><div class="rays"></div></div>
+  <div class="reels"></div>
+  <div class="coinwin"></div>
+  <button class="btn big reward claim"><span data-ic="gift"></span>Awesome!</button>
+</div>
+
+<!-- pause -->
+<div id="pause" class="ov dim">
+  <div class="panel sm">
+    <div class="ttl s">PAUSED</div>
+    <div id="pchef" class="pchef"></div>
+    <div id="pstats" class="stats"></div>
+    <div class="row prow"><button id="psound" class="btn b2">🔊 Sound</button><button id="pmusic" class="btn b2">🎵 Music</button><button id="pfull" class="btn b2">⛶ Fullscreen</button></div>
+    <button id="resume" class="btn big"><span data-ic="play"></span>Resume</button>
+    <button id="quit" class="btn danger"><span data-ic="leave"></span>End run</button>
+  </div>
+</div>
+
+<!-- result -->
+<div id="result" class="ov dim">
+  <div class="confetti"></div>
+  <div class="panel sm">
+    <div class="ttl">VICTORY!</div>
+    <div class="sub"></div>
+    <div class="rows stats"></div>
+    <div class="earn"></div>
+    <div class="rbtns">
+      <button class="btn ad x2">🎬 Claim ×2</button>
+      <button class="btn b2 kitchen">🍳 Upgrade in Kitchen</button>
+      <button class="btn reward ok"><span data-ic="gift"></span>Claim</button>
+    </div>
+  </div>
+</div>
+
+<!-- revive prompt -->
+<div id="reviveask" class="ov dim">
+  <div class="panel sm">
+    <div class="ttl s">SECOND CHANCE?</div>
+    <div class="psub">Watch a short ad to revive with full health.</div>
+    <div class="cdown"><i></i></div>
+    <button id="revyes" class="btn ad revivead">🎬 Revive</button>
+    <button id="revno" class="btn b3">No thanks</button>
+  </div>
+</div>
+
+<div id="hint"></div>
+<div id="toast"></div>
+
+<script src="anh/assets.js" onerror="window.MC_ART={}"></script>
+<script src="src/icons.js"></script>
+<script src="src/data.js"></script>
+<script src="src/net.js"></script>
+<script src="am-thanh/sounds.js" onerror="window.MC_SND=null"></script>
+<script src="src/audio.js"></script>
+<script src="src/portal.js"></script>
+<script src="src/game.js"></script>
+</body>
+</html>
