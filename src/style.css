@@ -2864,3 +2864,10 @@ img, svg, canvas {
 
 
 
+
+/* iPhone/iPad Safari: viền chữ (text-stroke) vẽ đè lên chữ làm chữ nhòe -> bỏ viền, dùng bóng nhẹ cho chữ nhỏ */
+@supports (-webkit-touch-callout: none) {
+  * { -webkit-text-stroke: 0 !important; paint-order: normal !important; }
+  .chef .nm, .chef .crtag, .cirar, .pcrar, .chefinfo .cihd b, .chefinfo .cis b, .chef .cs b { text-shadow: 0 1px 1px rgba(10, 5, 25, .75); }
+  .chef .unlockbtn, .chef .unlockbtn *, #starup.starbtn .stlbl, #starup.starbtn b { color: #3a1c00 !important; text-shadow: none !important; }
+}
