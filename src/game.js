@@ -7082,12 +7082,19 @@
   function syncChefCarousel(scrollSel) {
     const el = $('#chefs'), wrap = $('#chefwrap'), prev = $('#chefprev'), next = $('#chefnext');
     if (!el) return;
-    const maxS = Math.max(0, el.scrollWidth - el.clientWidth), maxY = Math.max(0, el.scrollHeight - el.clientHeight);
+    const vEl = wrap && wrap.scrollHeight - wrap.clientHeight > 6 ? wrap : el;
+    const maxS = Math.max(0, el.scrollWidth - el.clientWidth), maxY = Math.max(0, vEl.scrollHeight - vEl.clientHeight);
     const hasScroll = maxS > 6, hasScrollY = maxY > 6;
     if (scrollSel) {
       const sel = el.querySelector('.chef.sel');
       if (sel && hasScroll) el.scrollLeft = clamp(sel.offsetLeft - (el.clientWidth - sel.offsetWidth) / 2, 0, maxS);
-      if (sel && hasScrollY) el.scrollTop = clamp(sel.offsetTop - (el.clientHeight - sel.offsetHeight) / 2, 0, maxY);
+      if (sel && hasScrollY) {
+        const vr = vEl.getBoundingClientRect(), sr = sel.getBoundingClientRect();
+        if (sr.top < vr.top + 2 || sr.bottom > vr.bottom - 2) {
+          const relTop = sr.top - vr.top + vEl.scrollTop;
+          vEl.scrollTop = clamp(Math.round(relTop - (vEl.clientHeight - sr.height) / 2), 0, maxY);
+        }
+      }
     }
     const moreL = hasScroll && el.scrollLeft > 6, moreR = hasScroll && el.scrollLeft < maxS - 6;
     if (wrap) { wrap.classList.toggle('scrollable', hasScroll || hasScrollY); wrap.classList.toggle('more-l', moreL); wrap.classList.toggle('more-r', moreR); }
@@ -7140,6 +7147,7 @@
   function toMenu(msg) { G = null; ROLE = 'solo'; releaseAll(); if ($('#tapstart')) hide('#tapstart'); AU.music(false); for (const s of ['#hud', '#lvup', '#chest', '#wait', '#pause', '#result', '#lobby']) hide(s); menu(); if (msg) toast(msg); }
   let buyAsk = null;
   $('#chefs').addEventListener('scroll', () => syncChefCarousel(false), { passive: true });
+  if ($('#chefwrap')) $('#chefwrap').addEventListener('scroll', () => syncChefCarousel(false), { passive: true });
   addEventListener('resize', () => syncChefCarousel(false));
   if ($('#chefprev')) $('#chefprev').onclick = () => { const el = $('#chefs'); if (!el) return; AU.play('click'); el.scrollBy({ left: -Math.max(170, Math.round(el.clientWidth * 0.72)), behavior: 'smooth' }); };
   if ($('#chefnext')) $('#chefnext').onclick = () => { const el = $('#chefs'); if (!el) return; AU.play('click'); el.scrollBy({ left: Math.max(170, Math.round(el.clientWidth * 0.72)), behavior: 'smooth' }); };

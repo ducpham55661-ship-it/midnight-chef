@@ -1154,9 +1154,9 @@ input, .lcode input, #lname, #lcodein { background: var(--panel2) !important; co
   .logo { width: min(132px, 18vw); }
   .chefs { grid-auto-columns: calc((100% - 25px) / 6); gap: 5px; scroll-snap-type: x mandatory; }
   .chef { scroll-snap-align: start; padding: 3px 4px 4px; }
-  .chef .pk { display: block !important; width: 100%; min-height: 21px; text-align: center; white-space: normal !important; overflow: visible !important; text-overflow: clip !important; font-size: 10.5px !important; line-height: 1.08 !important; word-break: break-word; }
+  .chef .pk { display: block !important; width: 100%; min-height: 21px; text-align: center; white-space: normal !important; overflow: visible !important; text-overflow: clip !important; font-size: 11px !important; line-height: 1.12 !important; word-break: break-word; }
   .chef .pk .ico, .chef .pk img { width: 13px; height: 13px; vertical-align: -2px; }
-  .chef .unlockbtn { font-size: 10.5px; padding: 1px 4px; }
+  .chef .unlockbtn { font-size: 11px; padding: 1px 4px; }
   .chefinfo .cis { align-items: flex-start; padding: 3px 5px; }
   .chefinfo .cis span { white-space: normal !important; overflow: hidden; text-overflow: clip; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.12; }
 }
@@ -1209,9 +1209,9 @@ input, .lcode input, #lname, #lcodein { background: var(--panel2) !important; co
 .chef.canbuy { border-color: var(--rc, #ffd23e); box-shadow: 0 4px 0 var(--ink), 0 0 0 2px rgba(255, 210, 62, .65), 0 0 16px rgba(255, 210, 62, .55); }
 .chef.sel { border-color: #fff5b0; box-shadow: 0 4px 0 var(--ink), 0 0 0 2.5px var(--rc, var(--gold)), 0 0 18px color-mix(in srgb, var(--rc, var(--gold)) 78%, #ffd23e); }
 
-.chef .crbar { display: flex; align-items: center; justify-content: space-between; gap: 3px; width: 100%; }
-.chef .crtag, .cirar, .pcrar { font-family: 'Lilita One', sans-serif; font-size: 10px; letter-spacing: .55px; text-transform: uppercase; color: #fff; background: color-mix(in srgb, var(--rc, #7c8fa6) 76%, #1b1136); border: 1.5px solid var(--ink); border-radius: 999px; padding: 0 6px; line-height: 1.28; text-shadow: 0 1px 0 var(--ink); -webkit-text-stroke: 0; white-space: nowrap; flex-shrink: 0; }
-.chef .cbon { font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 11px; line-height: 1.1; color: color-mix(in srgb, var(--rc, #d8e4f2) 62%, #ffffff); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.chef .crbar { display: flex; align-items: center; justify-content: space-between; gap: 3px; width: 100%; flex-wrap: wrap; }
+.chef .crtag, .cirar, .pcrar { font-family: 'Lilita One', sans-serif; font-size: 11px; letter-spacing: .45px; text-transform: uppercase; color: #fff; background: color-mix(in srgb, var(--rc, #7c8fa6) 76%, #1b1136); border: 1.5px solid var(--ink); border-radius: 999px; padding: 0 6px; line-height: 1.28; text-shadow: 0 1px 0 var(--ink); -webkit-text-stroke: 0; white-space: nowrap; flex-shrink: 0; }
+.chef .cbon { font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 11px; line-height: 1.12; color: color-mix(in srgb, var(--rc, #d8e4f2) 62%, #ffffff); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
 /* Chef detail & Star Upgrade bar */
 .chefinfo { border-color: var(--rc, var(--cc, var(--gold))); }
@@ -1254,25 +1254,26 @@ input, .lcode input, #lname, #lcodein { background: var(--panel2) !important; co
   .logo { width: min(195px, 20vw); }
   .tbox { gap: 4px; }
   .stagebtn { min-height: 42px; padding: 5px 18px; font-size: 18px; }
-  .chefs { gap: 5px; padding-bottom: 3px; }
-  .chef { padding: 3px 5px 4px; gap: 1px; }
+  .chefs { gap: 6px; padding-bottom: 3px; }
+  .chef { padding: 4px 5px 5px; gap: 2px; }
   .chef .pic { height: 35px !important; width: 35px; } .chef .pic img { max-height: 35px !important; max-width: 35px; }
   .chef .pic .chefph { width: 32px; height: 32px; font-size: 17px; }
   .chef .tt { display: none; }
-  .chef .crtag { font-size: 9.5px; padding: 0 5px; }
+  .chef .crtag { font-size: 11px; padding: 0 5px; }
   .chef .starpips i { width: 10px; height: 10px; }
-  .chef .cbon { font-size: 10.5px; }
+  .chef .cbon { font-size: 11px; }
   #starup.starbtn { min-height: 32px; padding: 2px 9px; font-size: 13px; }
 }
 @media (min-width: 760px) and (min-height: 501px) and (max-height: 639px) {
   .chef .crbar { flex-direction: column; align-items: center; gap: 1px; }
-  .chef .cbon { text-align: center; font-size: 10.5px; }
+  .chef .crtag { font-size: 11px; }
+  .chef .cbon { text-align: center; font-size: 11px; }
 }
 @media (max-width: 759px) and (min-height: 501px) {
   .chef .crbar { flex-direction: column; align-items: center; gap: 1px; }
-  .chef .crtag { font-size: 9.5px; padding: 0 5px; }
-  .chef .starpips i { width: 9.5px; height: 9.5px; }
-  .chef .cbon { font-size: 10.5px; text-align: center; width: 100%; }
+  .chef .crtag { font-size: 11px; padding: 0 5px; }
+  .chef .starpips i { width: 10px; height: 10px; }
+  .chef .cbon { font-size: 11px; text-align: center; width: 100%; }
   .chefinfo .citt { display: none; }
   .chefinfo .ciright { width: 100%; }
   #starup.starbtn { width: 100%; justify-content: center; min-height: 40px; font-size: 13.5px; flex-wrap: wrap; padding: 4px 8px; }
@@ -1284,11 +1285,11 @@ input, .lcode input, #lname, #lcodein { background: var(--panel2) !important; co
   .logo { width: min(114px, 16vw); }
   .stagebtn { min-height: 36px; padding: 2px 12px; font-size: 13.5px; }
   .chef .crbar { justify-content: center; gap: 2px; flex-wrap: wrap; }
-  .chef .crtag { font-size: 8.5px; padding: 0 4px; }
-  .chef .starpips i { width: 8px; height: 8px; }
+  .chef .crtag { font-size: 11px; padding: 0 4px; }
+  .chef .starpips i { width: 8.5px; height: 8.5px; }
   .chef .pic { height: 28px !important; width: 28px; } .chef .pic img { max-height: 28px !important; max-width: 28px; }
   .chef .pic .chefph { width: 26px; height: 26px; font-size: 15px; }
-  .chef .cbon { font-size: 9.5px; text-align: center; width: 100%; }
+  .chef .cbon { font-size: 11px; text-align: center; width: 100%; }
   .chefinfo .citt, #starup.starbtn small { display: none; }
   #starup.starbtn { min-height: 30px; padding: 2px 8px; font-size: 12.5px; }
   .trow .btn { min-height: 40px; padding: 5px 12px; font-size: 16px; }
@@ -1354,18 +1355,35 @@ img, svg, canvas {
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
 }
+#chefs {
+  grid-auto-rows: auto;
+  align-items: stretch;
+}
 #chefs .chef,
 #chefs .chef.rar-common,
 #chefs .chef.rar-rare,
 #chefs .chef.rar-epic,
 #chefs .chef.rar-legend {
+  -webkit-appearance: none;
+  appearance: none;
   background-color: rgba(27, 16, 48, 0.95);
   background-image: linear-gradient(180deg, rgba(27, 16, 48, 0.96), rgba(42, 23, 69, 0.96));
   border-radius: 14px;
   border: 3px solid var(--rc, #8fa5bd);
   box-shadow: 0 4px 10px rgba(6, 2, 16, 0.58), 0 3px 0 var(--ink), inset 0 1px 0 rgba(255, 255, 255, 0.12);
   min-height: 68px;
+  height: auto;
+  overflow: visible;
   opacity: 1;
+}
+#chefs .chef > * {
+  flex-shrink: 0;
+}
+#chefs .chef .pk {
+  margin-top: auto;
+}
+#chefs .chef .cbar {
+  flex-shrink: 0;
 }
 #chefs .chef.rar-common {
   border-color: #8fa5bd;
@@ -1606,12 +1624,16 @@ img, svg, canvas {
     flex-shrink: 0;
   }
   #title #chefwrap {
-    flex: 1 1 150px;
-    min-height: 152px;
-    padding: 7px;
+    display: block !important;
+    flex: 1 1 160px;
+    min-height: 164px;
+    padding: 8px;
     border-radius: 16px;
-    overflow: hidden;
-    align-items: stretch;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
   }
   #title #chefprev, #title #chefnext {
     display: none !important;
@@ -1622,34 +1644,43 @@ img, svg, canvas {
     grid-template-rows: none;
     grid-auto-flow: row;
     grid-auto-columns: unset;
-    gap: 7px;
+    grid-auto-rows: auto;
+    align-items: stretch;
+    align-content: start;
+    gap: 8px;
     width: 100%;
-    height: 100%;
-    max-height: 100%;
-    overflow-y: auto;
-    overflow-x: hidden;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior: contain;
-    touch-action: pan-y;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
     scroll-snap-type: none;
     padding: 2px;
   }
   #title #chefs .chef {
-    min-height: 76px;
-    padding: 6px 7px;
+    min-height: 68px;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 7px 8px 8px;
     gap: 4px;
     align-items: stretch;
+    justify-content: flex-start;
     scroll-snap-align: none;
+  }
+  #title #chefs .chef > * {
+    flex-shrink: 0;
   }
   #title #chefs .chef .crbar {
     flex-direction: row;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 3px;
+    gap: 2px 4px;
   }
   #title #chefs .chef .crtag {
-    font-size: 9.5px;
-    padding: 1px 5px;
+    font-size: 11px;
+    line-height: 1.22;
+    letter-spacing: 0.3px;
+    padding: 1px 6px;
   }
   #title #chefs .chef .starpips i {
     width: 10px;
@@ -1664,6 +1695,7 @@ img, svg, canvas {
   #title #chefs .chef .pic {
     width: 38px;
     height: 38px !important;
+    flex-shrink: 0;
   }
   #title #chefs .chef .pic img {
     max-width: 38px;
@@ -1677,31 +1709,39 @@ img, svg, canvas {
   #title #chefs .chef .chead {
     align-items: flex-start;
     min-width: 0;
+    gap: 2px;
   }
   #title #chefs .chef .nm {
     font-size: 14px;
-    line-height: 1.1;
+    line-height: 1.12;
     white-space: normal;
     overflow: visible;
     text-overflow: clip;
     word-break: normal;
     overflow-wrap: break-word;
+    width: 100%;
   }
-  #title #chefs .chef .tt,
-  #title #chefs .chef .cbar {
+  #title #chefs .chef .tt {
     display: none !important;
   }
   #title #chefs .chef .cbon {
     font-size: 11px;
+    line-height: 1.15;
     text-align: left;
     white-space: normal;
     overflow: visible;
     text-overflow: clip;
+    overflow-wrap: break-word;
+    width: 100%;
   }
   #title #chefs .chef .pk {
+    display: block !important;
+    width: 100%;
+    margin-top: auto;
     min-height: 0;
+    padding-top: 1px;
     font-size: 11.5px !important;
-    line-height: 1.16 !important;
+    line-height: 1.22 !important;
     text-align: left !important;
     white-space: normal !important;
     overflow: visible !important;
@@ -1709,10 +1749,50 @@ img, svg, canvas {
     word-break: normal;
     overflow-wrap: break-word;
   }
+  #title #chefs .chef .pk .icw {
+    font-size: inherit !important;
+    line-height: inherit !important;
+  }
+  #title #chefs .chef .pk .ico,
+  #title #chefs .chef .pk img {
+    width: 14px;
+    height: 14px;
+    vertical-align: -2px;
+    display: inline-block;
+  }
   #title #chefs .chef .unlockbtn {
-    min-height: 28px;
-    font-size: 12px;
-    padding: 2px 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    max-width: 100%;
+    min-height: 26px;
+    height: auto;
+    font-size: 12px !important;
+    line-height: 1.15;
+    padding: 3px 7px;
+    margin-bottom: 2px;
+    white-space: normal;
+    text-align: center;
+    box-shadow: 0 2px 0 #1a0b16;
+  }
+  #title #chefs .chef .unlockbtn img,
+  #title #chefs .chef .unlockbtn .ico {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+  }
+  #title #chefs .chef .cbar {
+    display: block !important;
+    width: 100%;
+    height: 6px;
+    margin-top: 1px;
+    border-radius: 999px;
+    background: rgba(12, 6, 24, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    overflow: hidden;
+    flex-shrink: 0;
   }
 
   /* #chefinfo stacked vertically on mobile, unclipped star upgrade button >= 44px */
@@ -2014,8 +2094,8 @@ img, svg, canvas {
   #title .logo { width: min(120px, 34vw); }
 }
 
-/* 5. Landscape Phones & Low-Height Screens (<= 480px tall, e.g. ~800x360, 667x375) */
-@media (max-height: 480px) {
+/* 5. Landscape Phones & Low-Height Screens (<= 500px tall, e.g. ~800x360, 667x375) */
+@media (max-height: 500px) {
   .ov {
     padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
     gap: 5px;
@@ -2109,14 +2189,18 @@ img, svg, canvas {
     font-size: 14px;
   }
   #title #chefwrap {
+    display: block !important;
     grid-column: 1;
     grid-row: 2;
     min-height: 0;
     height: 100%;
     padding: 6px;
     border-radius: 14px;
-    overflow: hidden;
-    align-items: stretch;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
   }
   #title #chefprev,
   #title #chefnext {
@@ -2124,43 +2208,51 @@ img, svg, canvas {
   }
   #title #chefs {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: none;
     grid-auto-flow: row;
     grid-auto-columns: unset;
-    gap: 6px;
+    grid-auto-rows: auto;
+    align-items: stretch;
+    align-content: start;
+    gap: 7px;
     width: 100%;
-    height: 100%;
-    max-height: 100%;
-    overflow-y: auto;
-    overflow-x: hidden;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior: contain;
-    touch-action: pan-y;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
     scroll-snap-type: none;
     padding: 2px;
   }
   #title #chefs .chef {
-    min-height: 72px;
-    padding: 5px 6px;
+    min-height: 66px;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 6px 7px 7px;
     gap: 3px;
     align-items: stretch;
+    justify-content: flex-start;
     scroll-snap-align: none;
+  }
+  #title #chefs .chef > * {
+    flex-shrink: 0;
   }
   #title #chefs .chef .crbar {
     flex-direction: row;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 2px;
-    flex-wrap: nowrap;
+    gap: 2px 4px;
   }
   #title #chefs .chef .crtag {
-    font-size: 8.5px;
-    padding: 0 4px;
+    font-size: 11px;
+    line-height: 1.2;
+    letter-spacing: 0.25px;
+    padding: 1px 5px;
   }
   #title #chefs .chef .starpips i {
-    width: 8.5px;
-    height: 8.5px;
+    width: 9.5px;
+    height: 9.5px;
   }
   #title #chefs .chef .ctop {
     flex-direction: row;
@@ -2169,12 +2261,13 @@ img, svg, canvas {
     text-align: left;
   }
   #title #chefs .chef .pic {
-    width: 32px;
-    height: 32px !important;
+    width: 34px;
+    height: 34px !important;
+    flex-shrink: 0;
   }
   #title #chefs .chef .pic img {
-    max-width: 32px;
-    max-height: 32px !important;
+    max-width: 34px;
+    max-height: 34px !important;
   }
   #title #chefs .chef .pic .chefph {
     width: 30px;
@@ -2184,31 +2277,39 @@ img, svg, canvas {
   #title #chefs .chef .chead {
     align-items: flex-start;
     min-width: 0;
+    gap: 1.5px;
   }
   #title #chefs .chef .nm {
-    font-size: 13px;
-    line-height: 1.08;
+    font-size: 13.5px;
+    line-height: 1.1;
     white-space: normal;
     overflow: visible;
     text-overflow: clip;
     word-break: normal;
     overflow-wrap: break-word;
+    width: 100%;
   }
-  #title #chefs .chef .tt,
-  #title #chefs .chef .cbar {
+  #title #chefs .chef .tt {
     display: none !important;
   }
   #title #chefs .chef .cbon {
-    font-size: 10px;
+    font-size: 11px;
+    line-height: 1.14;
     text-align: left;
     white-space: normal;
     overflow: visible;
     text-overflow: clip;
+    overflow-wrap: break-word;
+    width: 100%;
   }
   #title #chefs .chef .pk {
+    display: block !important;
+    width: 100%;
+    margin-top: auto;
     min-height: 0;
+    padding-top: 1px;
     font-size: 11px !important;
-    line-height: 1.12 !important;
+    line-height: 1.2 !important;
     text-align: left !important;
     white-space: normal !important;
     overflow: visible !important;
@@ -2216,10 +2317,50 @@ img, svg, canvas {
     word-break: normal;
     overflow-wrap: break-word;
   }
+  #title #chefs .chef .pk .icw {
+    font-size: inherit !important;
+    line-height: inherit !important;
+  }
+  #title #chefs .chef .pk .ico,
+  #title #chefs .chef .pk img {
+    width: 13px;
+    height: 13px;
+    vertical-align: -2px;
+    display: inline-block;
+  }
   #title #chefs .chef .unlockbtn {
-    min-height: 26px;
-    font-size: 11px;
-    padding: 1px 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    max-width: 100%;
+    min-height: 25px;
+    height: auto;
+    font-size: 11.5px !important;
+    line-height: 1.14;
+    padding: 2px 6px;
+    margin-bottom: 2px;
+    white-space: normal;
+    text-align: center;
+    box-shadow: 0 2px 0 #1a0b16;
+  }
+  #title #chefs .chef .unlockbtn img,
+  #title #chefs .chef .unlockbtn .ico {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+  #title #chefs .chef .cbar {
+    display: block !important;
+    width: 100%;
+    height: 5px;
+    margin-top: 1px;
+    border-radius: 999px;
+    background: rgba(12, 6, 24, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    overflow: hidden;
+    flex-shrink: 0;
   }
 
   #title #chefinfo {
@@ -2273,7 +2414,7 @@ img, svg, canvas {
   }
   #title #starup.starbtn small {
     display: inline;
-    font-size: 10.5px;
+    font-size: 11px;
   }
   #title #chefinfo .cisk {
     display: grid !important;
@@ -2475,7 +2616,12 @@ img, svg, canvas {
     padding: 6px 14px;
   }
 }
-@media (max-height: 480px) and (max-width: 600px) {
+@media (max-height: 500px) and (min-width: 900px) {
+  #title #chefs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-height: 500px) and (max-width: 600px) {
   #title .tbox {
     grid-template-columns: minmax(0, 1.15fr) minmax(195px, 1fr);
   }
@@ -2495,6 +2641,224 @@ img, svg, canvas {
   }
   #shopgrid {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+/* ==== Phase 12 (Dot 12): unclipped auto-height cards across Kitchen, Armory, Cookbook, Stage Select, Level Up, Chest & Lobby ==== */
+.shopgrid,
+.armgrid,
+.bookgrid,
+#lvup .cards,
+#lobby .lplayers {
+  grid-auto-rows: auto;
+  align-items: stretch;
+}
+.up,
+.arm,
+.rec,
+#lvup .card,
+#lobby .lp {
+  height: auto;
+  overflow: visible;
+}
+.up > *,
+.arm > *,
+.rec > *,
+#lvup .card > *,
+#lobby .lp > * {
+  flex-shrink: 0;
+}
+.up {
+  padding: 8px 7px 9px;
+  text-align: center;
+}
+.up .nm,
+.up .ds,
+.arm .nm,
+.arm .ds,
+.arm .ul,
+.arm .pn,
+.rec .nm,
+.rec .ds,
+#lvup .card .nm,
+#lvup .card .tx,
+#lobby .lp b,
+#lobby .lp span {
+  max-width: 100%;
+  overflow-wrap: break-word;
+  word-break: normal;
+  text-align: center;
+}
+.up .pips,
+.arm .ul {
+  margin-top: auto;
+}
+.arm,
+.rec {
+  padding: 8px 7px 9px;
+}
+
+/* Stage Select: #stagegrid is a definite-height scroll container, so rows MUST use max-content and .stg must not clip text */
+#stages .stagegrid {
+  grid-auto-rows: max-content;
+  align-items: stretch;
+  align-content: start;
+}
+#stages .stg {
+  height: auto;
+  overflow: visible;
+  padding-bottom: 9px;
+}
+#stages .stg > * {
+  flex-shrink: 0;
+}
+#stages .stg .img {
+  border-radius: 11px 11px 0 0;
+  overflow: hidden;
+}
+#stages .stg .nm > span {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+#stages .stg .nm,
+#stages .stg .ds,
+#stages .stg .rl,
+#stages .stg .rc {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+#stages .stg .endless {
+  max-width: calc(100% - 16px);
+  margin: 3px 8px 0;
+  height: auto;
+  white-space: normal;
+  line-height: 1.15;
+}
+@media (max-height: 500px) {
+  #stages .stg {
+    padding-bottom: 7px;
+  }
+  #stages .stg .img {
+    border-radius: 9px 9px 0 0;
+  }
+}
+
+/* Portrait tablet (601..759px): 3-column vertical grid inside #chefwrap so cards never clip or shrink below 11px */
+@media (min-width: 601px) and (max-width: 759px) and (min-height: 501px) {
+  #title #chefwrap {
+    display: block !important;
+    max-height: min(320px, 38dvh);
+    padding: 8px;
+    border-radius: 16px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+  }
+  #title #chefprev,
+  #title #chefnext {
+    display: none !important;
+  }
+  #title #chefs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: none;
+    grid-auto-flow: row;
+    grid-auto-columns: unset;
+    grid-auto-rows: auto;
+    align-items: stretch;
+    align-content: start;
+    gap: 8px;
+    width: 100%;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    scroll-snap-type: none;
+    padding: 2px;
+  }
+  #title #chefs .chef {
+    min-height: 68px;
+    height: auto !important;
+    overflow: visible !important;
+    padding: 7px 8px 8px;
+    gap: 4px;
+    align-items: stretch;
+  }
+  #title #chefs .chef .crbar {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  #title #chefs .chef .ctop {
+    flex-direction: row;
+    text-align: left;
+    gap: 6px;
+  }
+  #title #chefs .chef .chead {
+    align-items: flex-start;
+  }
+  #title #chefs .chef .nm,
+  #title #chefs .chef .cbon {
+    text-align: left;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+  #title #chefs .chef .pk {
+    text-align: left !important;
+    font-size: 11.5px !important;
+    line-height: 1.2 !important;
+    min-height: 0;
+    margin-top: auto;
+  }
+  #title #chefs .chef .cbar {
+    display: block !important;
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(12, 6, 24, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    overflow: hidden;
+  }
+}
+
+/* Chest reels & Level-up SVG icons: auto height instead of fixed height so multi-line weapon/talent names never overflow */
+.reels {
+  align-items: stretch;
+}
+.reel {
+  height: auto !important;
+  min-height: 150px;
+  overflow: visible;
+}
+.reel .nm {
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+@media (max-width: 700px), (max-height: 500px) {
+  .reel {
+    min-height: 120px;
+  }
+  .reel .ic .ico {
+    width: 50px;
+    height: 50px;
+  }
+  .card .ic {
+    height: auto;
+    min-height: 52px;
+  }
+  .card .ic .ico {
+    width: 52px;
+    height: 52px;
+  }
+}
+@media (max-height: 400px) and (orientation: landscape) {
+  .reel {
+    min-height: 108px !important;
   }
 }
 
