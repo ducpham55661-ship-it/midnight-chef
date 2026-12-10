@@ -8,7 +8,11 @@ window.MC_AUDIO = (() => {
   const LOOK = 0.1; // seconds scheduled ahead
   let A = null; // audio graph (ctx + buses)
   let on = true, held = false, musOn = true, gemRun = 0, gemLast = 0, sfxOn = true;
-  const last = {};
+  const voices = new Map();
+  let voice = null;
+  const endsAt = (t) => { if (voice) voice.end = Math.max(voice.end, t); };
+  const sfxDry = () => voice?.priority ? A.warning : A.sfx;
+  const sfxWet = () => voice?.priority ? A.warningWet : A.sfxWet;
   const hb = { on: false, next: 0 };
   const newM = () => ({ playing: false, want: 'run', cur: null, st: 0, next: 0, bar: 0, fn: null, I: 0, timer: null });
   let M = newM();
@@ -23,7 +27,8 @@ window.MC_AUDIO = (() => {
     comp.threshold.value = -16; comp.knee.value = 8; comp.ratio.value = 5; comp.attack.value = 0.003; comp.release.value = 0.18;
     comp.connect(g.out);
     g.pre = G(0.62, comp);
-    g.sfx = G(sfxOn ? 0.85 : 0, g.pre);
+    g.sfx = G(0, g.pre);
+    g.warning = G(0, g.pre);
     g.musLP = c.createBiquadFilter(); g.musLP.type = 'lowpass'; g.musLP.frequency.value = 18000; g.musLP.Q.value = 0.7; g.musLP.connect(g.pre);
     g.mus = G(musOn ? 0.4 : 0, g.musLP); // music bus sits under SFX
     g.mix = G(0, g.mus); // music fade in/out
@@ -42,7 +47,8 @@ window.MC_AUDIO = (() => {
     g.fx = G(0); g.fxRv = G(0.22, g.rv); g.fxDl = G(1, g.dlIn); g.fx.connect(g.fxRv);
     g.mix.connect(g.fx); // whole mix gets a touch of reverb
     g.leadDl = G(0); g.leadDl.connect(g.fxDl); // lead -> delay (gated by music fade)
-    g.sfxWet = G(0.35, g.rv);
+    g.sfxWet = G(0, g.rv);
+    g.warningWet = G(0, g.rv);
     // one shared noise buffer (1 s), reused by every noise voice
     const nb = c.createBuffer(1, c.sampleRate, c.sampleRate), nd = nb.getChannelData(0);
     for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
@@ -67,13 +73,14 @@ window.MC_AUDIO = (() => {
     const d = SMP[name]; if (!d || (d[2] && Math.random() > d[2])) return;
     const b = bufs[d[0][(Math.random() * d[0].length) | 0]]; if (!b) return;
     const s = A.c.createBufferSource(), g = A.c.createGain(); s.buffer = b; s.playbackRate.value = name === 'hit' || name === 'kill' || name === 'shoot' ? 0.9 + Math.random() * 0.2 : 1;
-    g.gain.value = d[1]; s.connect(g); g.connect(A.sfx); s.start(now);
+    g.gain.value = d[1]; s.connect(g); g.connect(sfxDry()); s.start(now);
+    endsAt(now + b.duration / s.playbackRate.value);
   }
   function init() {
     if (A || mute) return;
     try {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-      A = graph(new AC()); loadSamples();
+      A = graph(new AC()); updateSfxMix(); loadSamples();
       if (M.playing) fade(true);
       if (hb.on) A.musLP.frequency.value = 1100;
     } catch (e) { A = null; }
@@ -87,16 +94,17 @@ window.MC_AUDIO = (() => {
   }
   function osc(type, f, t, end, dest, det) {
     const o = A.c.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); if (det) o.detune.value = det;
-    o.connect(dest); o.start(t); o.stop(end); return o;
+    o.connect(dest); o.start(t); o.stop(end); endsAt(end); return o;
   }
   function filt(type, f, q, dest) { const b = A.c.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q || 0.7; b.connect(dest); return b; }
   function nz(t, dur, dest) {
     const s = A.c.createBufferSource(); s.buffer = A.nb; s.connect(dest);
-    s.start(t, Math.random() * Math.max(0, 0.98 - dur), Math.min(dur, 0.99)); return s;
+    s.start(t, Math.random() * Math.max(0, 0.98 - dur), Math.min(dur, 0.99));
+    endsAt(t + Math.min(dur, 0.99)); return s;
   }
   function tone(f, dur, type, vol, slide, when, wet) {
-    const t = when || A.c.currentTime, g = vca(t, vol, 0.004, dur, A.sfx);
-    if (wet) g.connect(A.sfxWet);
+    const t = when ?? A.c.currentTime, g = vca(t, vol, 0.004, dur, sfxDry());
+    if (wet) g.connect(sfxWet());
     const o = osc(type, f, t, t + dur + 0.03, g);
     if (slide && slide !== 1) o.frequency.exponentialRampToValueAtTime(Math.max(20, f * slide), t + dur);
   }
@@ -109,8 +117,8 @@ window.MC_AUDIO = (() => {
     noise(0.5 * size + 0.2, 0.045, 'highpass', 7000, end);
   }
   function noise(dur, vol, type, f, when, q, dest) {
-    const t = when || A.c.currentTime;
-    nz(t, dur + 0.02, filt(type, f, q, vca(t, vol, 0.002, dur, dest || A.sfx)));
+    const t = when ?? A.c.currentTime;
+    nz(t, dur + 0.02, filt(type, f, q, vca(t, vol, 0.002, dur, dest || sfxDry())));
   }
 
   // ---------- drum + synth voices (music) ----------
@@ -268,10 +276,13 @@ window.MC_AUDIO = (() => {
   }
 
   // ---------- public API ----------
-  function resume() {
-    init(); if (!A) return;
-    if (!held && A.c.state === 'suspended') { const p = A.c.resume(); if (p && p.catch) p.catch(() => {}); }
+  async function resume() {
+    init(); if (!A) return false;
     ensureTimer();
+    try {
+      if (!held && (A.c.state === 'suspended' || A.c.state === 'interrupted')) await A.c.resume();
+    } catch (e) { return false; }
+    return A.c.state === 'running';
   }
   const why = new Set(); // reasons to stay silent (an ad, a hidden tab): sound comes back only when none is left
   function suspend(reason) { why.add(reason || 'ad'); held = true; if (A && A.c.state === 'running') { const p = A.c.suspend(); if (p && p.catch) p.catch(() => {}); } }
@@ -279,11 +290,12 @@ window.MC_AUDIO = (() => {
   function music(start, intensityFn) {
     if (!start) {
       if (M.playing && A) fade(false);
-      M.playing = false; M.cur = null; M.want = 'run'; return;
+      M.playing = false; M.cur = null; M.want = 'run'; updateSfxMix(); return;
     }
     M.fn = typeof intensityFn === 'function' ? intensityFn : null;
     if (M.playing) return;
     M.playing = true; M.cur = null; M.st = 0; M.bar = 0;
+    updateSfxMix();
     if (A) { M.next = A.c.currentTime + 0.06; fade(true); ensureTimer(); } else M.next = 0;
   }
   function setTrack(name) { if (TR[name]) M.want = name; }
@@ -291,17 +303,34 @@ window.MC_AUDIO = (() => {
     v = !!v; if (hb.on === v) return; hb.on = v;
     if (A) { A.musLP.frequency.setTargetAtTime(v ? 1100 : 18000, A.c.currentTime, 0.15); hb.next = 0; ensureTimer(); }
   }
-  function setSfx(v) { sfxOn = !!v; if (A) A.sfx.gain.setTargetAtTime(sfxOn ? 0.85 : 0, A.c.currentTime, 0.03); }
-  function setMusic(v) { musOn = !!v; if (A) A.mus.gain.setTargetAtTime(musOn ? 0.4 : 0, A.c.currentTime, 0.05); }
+  function updateSfxMix() {
+    if (!A) return;
+    const t = A.c.currentTime, gain = sfxOn ? 1 : 0, duck = M.playing && musOn ? 0.82 : 1;
+    A.sfx.gain.setTargetAtTime(0.85 * gain * duck, t, 0.03);
+    A.sfxWet.gain.setTargetAtTime(0.35 * gain * duck, t, 0.03);
+    A.warning.gain.setTargetAtTime(0.85 * gain, t, 0.03);
+    A.warningWet.gain.setTargetAtTime(0.35 * gain, t, 0.03);
+  }
+  function setSfx(v) { sfxOn = !!v; updateSfxMix(); }
+  function setMusic(v) { musOn = !!v; if (A) A.mus.gain.setTargetAtTime(musOn ? 0.4 : 0, A.c.currentTime, 0.05); updateSfxMix(); }
   function setOn(v) { on = !!v; if (A) A.out.gain.setTargetAtTime(on ? 1 : 0, A.c.currentTime, 0.02); }
 
   // rate-limit per sound so swarms don't explode the mix
   const GAP = { boom: 0.12, lose: 0.5, hit: 0.045, crit: 0.075, gem: 0.04, coin: 0.06, kill: 0.035, shoot: 0.07, slash: 0.065, flame: 0.09, slam: 0.1, zap: 0.07, splash: 0.085, cannon: 0.11, shatter: 0.14, ult_hit: 0.14, tick: 0.03, hurt: 0.08, ult: 0.22 };
+  const PRIORITY = new Set(['boss', 'hurt', 'warn']);
+  const LIMIT = { hit: 6, crit: 3, kill: 4, gem: 4, warn: 1, boss: 1, hurt: 2 };
   const GEMS = [1046, 1175, 1318, 1568, 1760];
   function play(name) {
-    if (!A || !on || held) return;
-    const now = A.c.currentTime, gap = GAP[name] || 0;
-    if (gap && last[name] && now - last[name] < gap) return; last[name] = now;
+    if (!A || !on || !sfxOn || held || A.c.state !== 'running') return;
+    const now = A.c.currentTime, gap = GAP[name] || 0.03;
+    const active = (voices.get(name) || []).filter(({ end }) => end > now);
+    if (active.length >= (LIMIT[name] || 2) || (active.length && now - active[active.length - 1].start < gap)) return;
+    voice = { start: now, end: now + Math.max(0.1, gap), priority: PRIORITY.has(name) };
+    active.push(voice);
+    voices.set(name, active);
+    try { playVoice(name, now); } finally { voice = null; }
+  }
+  function playVoice(name, now) {
     const r = Math.random();
     sample(name, now);
     switch (name) {
@@ -370,7 +399,7 @@ window.MC_AUDIO = (() => {
         { const g = vca(now, 0.45, 0.003, 0.32, A.sfx), o = osc('sine', 95, now, now + 0.4, g); o.frequency.exponentialRampToValueAtTime(34, now + 0.3); }
         break;
       case 'hurt':
-        { const g = vca(now, 0.2, 0.003, 0.18, A.sfx), o = osc('sawtooth', 230, now, now + 0.22, filt('lowpass', 1300, 1, g)); o.frequency.exponentialRampToValueAtTime(85, now + 0.18); }
+        { const g = vca(now, 0.2, 0.003, 0.18, sfxDry()), o = osc('sawtooth', 230, now, now + 0.22, filt('lowpass', 1300, 1, g)); o.frequency.exponentialRampToValueAtTime(85, now + 0.18); }
         noise(0.05, 0.12, 'bandpass', 900, now, 1);
         break;
       case 'level': fanfare(now, [523, 659, 784], 0.065, [523, 784, 1046], 0.6); break;
@@ -390,8 +419,12 @@ window.MC_AUDIO = (() => {
         fanfare(now + 0.08, [587, 784, 1046, 1175], 0.042, [587, 880, 1175, 1568], 1.15);
         break;
       case 'jackpot': for (let i = 0; i < 10; i++) tone(GEMS[i % 5] * (i < 5 ? 0.5 : 1), 0.14, 'square', 0.05, 1, now + i * 0.05, true); fanfare(now + 0.5, [784, 1046], 0.06, [523, 784, 1046, 1568], 1.3); break;
+      case 'warn':
+        tone(880, 0.1, 'triangle', 0.19, 1, now);
+        tone(1175, 0.16, 'triangle', 0.17, 1, now + 0.095);
+        break;
       case 'boss': // low brass swell
-        { const g = A.c.createGain(); g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.25, now + 0.35); g.gain.exponentialRampToValueAtTime(0.0001, now + 1.4); g.connect(A.sfx); g.connect(A.sfxWet);
+        { const g = A.c.createGain(); g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.25, now + 0.35); g.gain.exponentialRampToValueAtTime(0.0001, now + 1.4); g.connect(sfxDry()); g.connect(sfxWet());
           const lp = filt('lowpass', 200, 3, g); lp.frequency.setValueAtTime(200, now); lp.frequency.exponentialRampToValueAtTime(1400, now + 0.5); lp.frequency.exponentialRampToValueAtTime(300, now + 1.4);
           for (const f of [55, 82.4, 110]) { osc('sawtooth', f, now, now + 1.45, lp, -8); osc('sawtooth', f, now, now + 1.45, lp, 8); } }
         noise(0.6, 0.2, 'lowpass', 300, now);

@@ -144,6 +144,7 @@
     <div id="pchef" class="pchef"></div>
     <div id="pstats" class="stats"></div>
     <div class="row prow"><button id="psound" class="btn b2">🔊 Sound</button><button id="pmusic" class="btn b2">🎵 Music</button><button id="pfull" class="btn b2">⛶ Fullscreen</button></div>
+    <button id="preduceflash" class="btn b2" type="button" aria-pressed="false">Reduce flashing</button>
     <button id="resume" class="btn big"><span data-ic="play"></span>Resume</button>
     <button id="quit" class="btn danger"><span data-ic="leave"></span>End run</button>
   </div>
@@ -158,7 +159,7 @@
     <div class="rows stats"></div>
     <div class="earn"></div>
     <div class="rbtns">
-      <button class="btn ad x2">🎬 Claim ×2</button>
+      <button class="btn ad x2" hidden>🎬 Claim ×2</button>
       <button class="btn b2 kitchen">🍳 Upgrade in Kitchen</button>
       <button class="btn reward ok"><span data-ic="gift"></span>Claim</button>
     </div>
@@ -176,8 +177,9 @@
   </div>
 </div>
 
-<button id="tapstart" class="tapstart" type="button">🔊 Tap anywhere to enable sound</button>
-<div id="hint"></div>
+<button id="tapstart" class="tapstart" type="button">🔊 Tap to enable sound</button>
+<div id="hint"><div id="movehint" class="hintcard"></div><div id="eventhint" class="hintcard" role="status"></div></div>
+<div id="stageload" class="ov dim" role="status"><div class="ldbox">Loading stage…</div></div>
 <div id="toast"></div>
 
 <script src="anh/assets.js" onerror="window.MC_ART={}"></script>
