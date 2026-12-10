@@ -324,7 +324,6 @@
     const dg = /^Digit([1-4])$/.exec(e.code); if (dg && $('#lvup').classList.contains('on')) { const b = document.querySelectorAll('#lvup .card')[+dg[1] - 1]; if (b) pickCard(+b.dataset.i); }
   });
   const releaseAll = () => { for (const k in keys) keys[k] = false; joy.on = false; joy.fixed = false; joy.id = null; updateVJoy(); };
-  addEventListener('blur', releaseAll);
   addEventListener('keyup', (e) => { keys[e.code] = false; });
   const ptrDown = (x, y, id, fixed) => { if (!G || (G.paused && !G.net)) return; joy.on = true; joy.fixed = !!fixed; joy.ox = joy.x = x; joy.oy = joy.y = y; joy.id = id; unlockAudio(); updateVJoy(); };
   if (vjoyEl) vjoyEl.addEventListener('pointerdown', (e) => {
@@ -3731,7 +3730,7 @@
     G.paused = 'revive'; show('#reviveask'); lockTap(); hide('#lvup'); if (PORTAL) PORTAL.gameplayStop(); let t = 6; const bar = document.querySelector('#reviveask .cdown i'), run = G;
     const yes = $('#revyes'), no = $('#revno');
     yes.disabled = no.disabled = false;
-    const done = (ok) => { clearInterval(iv); hide('#reviveask'); if (G !== run || G.over) return; if (ok) { P.hp = P.st.hp; P.inv = 3; nuke(P); txt(P.x, P.y - 70, 'BACK IN THE KITCHEN!', '#4cff8a'); G.paused = false; if (PORTAL) PORTAL.gameplayStart(); if (G.players.some((q) => q.queue > 0)) { G.paused = 'level'; serveCards(); } } else { G.paused = false; P.down = true; P.hp = 0; endRun(false); } };
+    const done = (ok) => { clearInterval(iv); hide('#reviveask'); if (G !== run || G.over) return; if (ok) { P.hp = P.st.hp; P.inv = 3; nuke(P); txt(P.x, P.y - 70, 'BACK IN THE KITCHEN!', '#4cff8a'); G.paused = false; if (G.players.some((q) => q.queue > 0)) { G.paused = 'level'; serveCards(); } else startGameplay(); } else { G.paused = false; P.down = true; P.hp = 0; endRun(false); } };
     const iv = setInterval(() => { t -= 0.1; if (bar) bar.style.width = `${clamp(t / 6, 0, 1) * 100}%`; if (t <= 0) done(false); }, 100);
     yes.onclick = async () => {
       if (tapLocked() || yes.disabled) return;
@@ -4387,7 +4386,7 @@
   }
   function checkResume() {
     if (G.paused !== 'level') return;
-    if (G.players.every((P) => P.queue <= 0)) { G.paused = false; hide('#lvup'); hide('#wait'); if (PORTAL) PORTAL.gameplayStart(); }
+    if (G.players.every((P) => P.queue <= 0)) { G.paused = false; hide('#lvup'); hide('#wait'); startGameplay(); }
     else if (G.p.queue <= 0) { hide('#lvup'); if (G.n > 1) show('#wait'); }
   }
   function choose(P, i) {
@@ -4483,7 +4482,7 @@
       }, fast ? 0 : 700 + i * 380);
     });
   }
-  function closeChest() { hide('#chest'); if (pendToasts.length) { const m = pendToasts.splice(0).join(' · '); setTimeout(() => toast(m), 250); } if (G && G.paused !== 'revive') { G.paused = false; if (PORTAL) PORTAL.gameplayStart(); if (G.players.some((P) => P.queue > 0)) { G.paused = 'level'; serveCards(); } } }
+  function closeChest() { hide('#chest'); if (pendToasts.length) { const m = pendToasts.splice(0).join(' · '); setTimeout(() => toast(m), 250); } if (G && G.paused !== 'revive') { G.paused = false; if (G.players.some((P) => P.queue > 0)) { G.paused = 'level'; serveCards(); } else startGameplay(); } }
   $('#chest .claim').onclick = () => { if (tapLocked()) return; AU.play('click'); closeChest(); };
 
   // ================= main loop (host / solo) =================
@@ -7054,7 +7053,7 @@
       show('#pause'); soundLabel(); flashLabel(); renderPauseChef(); $('#pstats').innerHTML = '<div style="grid-column:1/-1;justify-content:center">The game keeps running in co-op!</div>'; return;
     }
     if (G.paused && G.paused !== 'pause') return;
-    if (G.paused === 'pause' && force !== true) { G.paused = false; hide('#pause'); if (PORTAL) PORTAL.gameplayStart(); return; }
+    if (G.paused === 'pause' && force !== true) { G.paused = false; hide('#pause'); startGameplay(); return; }
     G.paused = 'pause'; show('#pause'); soundLabel(); flashLabel(); renderPauseChef(); if (PORTAL) PORTAL.gameplayStop();
     const st = G.p.st, sk = chefOf(G.p.chef).skill;
     const rm = (G.p.rushT > 0 && sk && sk.speed ? 1 + sk.speed : 1) * (G.p.chef === 'rico' && G.p.ultT > 0 ? 1.45 : 1) * (G.p.veilT > 0 ? 1.38 : 1) * (G.p.surgeSpdT > 0 ? 1.22 : 1) * (G.p.brothSpdT > 0 ? 1.22 : 1);
@@ -7085,8 +7084,27 @@
   updateFullscreen();
   $('#resume').onclick = () => { AU.play('click'); togglePause(); };
   $('#quit').onclick = () => { hide('#pause'); if (ROLE === 'guest') { leaveRoom(); toMenu('You left the game'); } else endRun(false, true); };
-  document.addEventListener('visibilitychange', () => { releaseAll(); if (AU.suspend) { if (document.hidden) AU.suspend('hidden'); else AU.unsuspend('hidden'); } });
-  document.addEventListener('visibilitychange', () => { if (document.hidden && G && !G.paused && !G.over && !BOT && !G.net) togglePause(true); });
+  let pageFocused = true;
+  const pageActive = () => !document.hidden && pageFocused;
+  function pauseForInactivePage() {
+    if (!pageActive() && G && !G.paused && !G.over && !BOT && !G.net) togglePause(true);
+  }
+  function startGameplay() {
+    pauseForInactivePage();
+    if (G && !G.paused && !G.over) PORTAL?.gameplayStart();
+  }
+  function updatePageActivity() {
+    releaseAll();
+    pauseForInactivePage();
+    if (pageActive() && (!G || G.over || G.paused)) PORTAL?.gameplayStop();
+    PORTAL?.setPageActive?.(pageActive());
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (AU.suspend) { if (document.hidden) AU.suspend('hidden'); else AU.unsuspend('hidden'); }
+    updatePageActivity();
+  });
+  addEventListener('blur', () => { pageFocused = false; updatePageActivity(); });
+  addEventListener('focus', () => { pageFocused = true; updatePageActivity(); });
 
   function endRun(win, quit) {
     if (!G || G.over) return; G.over = true; G.paused = 'end';
@@ -7207,7 +7225,7 @@
     e.currentTarget.disabled = $('#result .ok').disabled = $('#result .kitchen').disabled = true;
     claim(await PORTAL.rewarded() ? 2 : 1, true);
   };
-  $('#result .kitchen').onclick = () => { const nx = $('#result').dataset.next, bk = $('#result').dataset.back; claim(1).then(() => { if (ROLE !== 'solo') return; if (bk) { S.stage = 0; S.comeback = 1; save(); openStages(); return; } if (nx) { openStages(); } else { renderShop(); show('#shop'); } }); };
+  $('#result .kitchen').onclick = () => { const nx = $('#result').dataset.next, bk = $('#result').dataset.back, resultSave = S; claim(1).then(() => { if (ROLE !== 'solo') return; if (bk && S === resultSave) { S.stage = 0; S.comeback = 1; save(); openStages(); return; } if (nx || bk) { openStages(); } else { renderShop(); show('#shop'); } }); };
 
   // ================= menus =================
   let previewChefId = null;
@@ -7257,7 +7275,13 @@
     if (prev) prev.disabled = !moreL;
     if (next) next.disabled = !moreR;
   }
+  function refreshAccountSave() {
+    if (G || BOT || !PORTAL?.useAccountSave?.(SAVE_KEY)) return false;
+    loadSave(PORTAL.saveGet(SAVE_KEY));
+    return true;
+  }
   function menu() {
+    refreshAccountSave();
     show('#title'); hide('#hud'); hide('#lobby');
     previewChefId = null;
     $('#tcoins').textContent = fmtN(S.coins); { const st0 = D.STAGES[S.stage] || D.STAGES[0], fb = D.ENEMIES[st0.bosses[2]].name, bb = S.bestBy[st0.id]; $('#tbest').textContent = bb ? `Best here: ${fmtT(bb)}${S.cleared.includes(st0.id) ? ' · Cleared ✅' : ` · Beat the ${fb}!`}` : `Survive 5:00 and beat the ${fb}!`; }
@@ -7307,7 +7331,7 @@
   $('#stagebtn').onclick = () => { resumeGameAudio(); AU.play('click'); openStages(); };
   $('#stageclose').onclick = () => { AU.play('click'); hide('#stages'); menu(); };
   $('#stagegrid').addEventListener('click', (e) => { if (e.target.closest('.endless')) { const p = $('#stagegrid') || $('#stages .panel'), st0 = p ? p.scrollTop : 0; S.endless = !S.endless; save(); AU.play('click'); renderStages(); if (p) p.scrollTop = st0; return; } const b = e.target.closest('.stg'); if (!b) return; const i = +b.dataset.s; if (!stageOpen(i)) { toast(`Beat ${D.STAGES[i - 1].name} first!`); AU.play('hurt'); return; } S.stage = i; pendingImages(stageArt(D.STAGES[i])); save(); AU.play('pick'); hide('#stages'); menu(); });
-  function toMenu(msg) { G = null; ROLE = 'solo'; releaseAll(); clearHints(); AU.music(false); for (const s of ['#hud', '#lvup', '#chest', '#wait', '#pause', '#result', '#lobby']) hide(s); menu(); if (msg) toast(msg); }
+  function toMenu(msg) { G = null; PORTAL?.gameplayStop(); ROLE = 'solo'; releaseAll(); clearHints(); AU.music(false); for (const s of ['#hud', '#lvup', '#chest', '#wait', '#pause', '#result', '#lobby']) hide(s); menu(); if (msg) toast(msg); }
   let buyAsk = null;
   $('#chefs').addEventListener('scroll', () => syncChefCarousel(false), { passive: true });
   if ($('#chefwrap')) $('#chefwrap').addEventListener('scroll', () => syncChefCarousel(false), { passive: true });
@@ -7377,7 +7401,7 @@
   function beginRun(list, si) {
     releaseAll(); clearHints(); unlockAudio(); AU.play('pick'); for (const s of ['#title', '#shop', '#lobby', '#result']) hide(s);
     const si2 = si !== undefined ? si : S.stage;
-    newRun(list, si2); G.endless = !!(S.endless && S.cleared.includes(D.STAGES[si2].id)); show('#hud'); if (PORTAL) PORTAL.gameplayStart(); if (AU.setTrack) AU.setTrack('run'); showHint(); renderLoadout(); acc = 0; lastT = performance.now();
+    newRun(list, si2); G.endless = !!(S.endless && S.cleared.includes(D.STAGES[si2].id)); show('#hud'); startGameplay(); if (AU.setTrack) AU.setTrack('run'); showHint(); renderLoadout(); acc = 0; lastT = performance.now();
     AU.music(true, () => (G ? G.t / D.RUN_TIME : 0));
     { const sh = S.shop, parts = []; const add = (id, per, label) => { const l = lvx(sh, id); if (l) parts.push(`+${Math.round(l * per)}% ${label}`); };
       add('might', 4, 'damage'); add('vigor', 6, 'HP'); add('swift', 3, 'speed'); add('reach', 10, 'pickup'); add('luck', 4, 'luck'); if (lvOf(sh, 'armor')) parts.push(`+${lvOf(sh, 'armor')} armor`);
@@ -7391,6 +7415,7 @@
     unlockAudio();
     try {
       if (canWatchAd() && PORTAL.name === 'poki') await PORTAL.midgame();
+      if (refreshAccountSave()) menu();
       ROLE = 'solo'; await startRun([me()], S.stage);
     } finally { button.disabled = false; }
   };
@@ -7576,10 +7601,6 @@
     // the portal SDK must be ready before we read the save (CrazyGames keeps it in SDK.data) and before loading events
     const portalReady = PORTAL ? PORTAL.init().then(() => {
       PORTAL.loadingStart();
-      if (PORTAL.name !== 'none' && !BOT) {
-        loadSave(PORTAL.saveGet(SAVE_KEY));
-      }
-      if (S.name.startsWith('Chef') && PORTAL.getUserName) PORTAL.getUserName().then((n) => { if (n) { S.name = cleanName(n) || S.name; if (S.played || S.runs > 0 || S.coins > 0) save(); } });
     }).catch(() => {}) : Promise.resolve();
     const bootKeys = ['logo', 'cover', 'gem1', 'gem2', 'gem3', 'coin', 'chest', 'chest2',
       'chicken', 'magnet', 'bomb', 'ricowin', 'ricolose', 'w_cleaver', 'fx_slash', 'fx_impact',
@@ -7590,6 +7611,11 @@
     if (ART.coin) document.documentElement.style.setProperty('--coin', `url(${new URL(ART.coin, location.href).href})`);
     $('.logo').innerHTML = ART.logo ? '' : '<div class="txt">MIDNIGHT<br>CHEF</div>'; if (ART.logo) $('.logo').style.backgroundImage = `url(${ART.logo})`;
     Promise.all([portalReady, waitForArt(pending, 4000)]).then(() => {
+      if (PORTAL && PORTAL.name !== 'none' && !BOT) loadSave(PORTAL.saveGet(SAVE_KEY));
+      if (PORTAL?.getUserName && S.name.startsWith('Chef')) {
+        const loadedSave = S;
+        PORTAL.getUserName().then((n) => { if (n && S === loadedSave) { S.name = cleanName(n) || S.name; if (S.played || S.runs > 0 || S.coins > 0) save(); } });
+      }
       hide('#loading');
       updateFullscreen();
       const solo = !coOpEnabled();
