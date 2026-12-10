@@ -7,9 +7,9 @@
   const isCrazyGames = () => window.MC_PORTAL_BUILD === 'crazygames' || Q.get('portal')?.toLowerCase() === 'crazygames'
     || !!window.CrazyGames?.SDK || PORTAL?.name === 'crazygames';
   const coOpEnabled = () => !!NET && !window.MC_NET_OFF && !isCrazyGames();
-  const BOT = Q.has('bot');
+  const BOT = Q.has('bot') && !window.MC_RELEASE; // bản phát hành cổng game: tắt tham số thử
   const NETKIND = Q.get('net') === 'bc' ? 'bc' : 'peer';
-  const TRY = !BOT && Q.has('thu'); // owner's try-out mode: all stages open, its own save so real progress is untouched
+  const TRY = !BOT && !window.MC_RELEASE && Q.has('thu'); // owner's try-out mode: all stages open, its own save so real progress is untouched
   const testTools = !window.MC_RELEASE || BOT || TRY;
   let SPEED = testTools ? Math.max(0.1, +Q.get('speed') || 1) : 1;
   const SAVE_KEY = TRY ? 'midnight-chef-save-thu' : 'midnight-chef-save-1';
