@@ -7,9 +7,11 @@
   const isCrazyGames = () => window.MC_PORTAL_BUILD === 'crazygames' || Q.get('portal')?.toLowerCase() === 'crazygames'
     || !!window.CrazyGames?.SDK || PORTAL?.name === 'crazygames';
   const coOpEnabled = () => !!NET && !window.MC_NET_OFF && !isCrazyGames();
-  const BOT = !window.MC_RELEASE && Q.has('bot'); let SPEED = window.MC_RELEASE ? 1 : Math.max(0.1, +Q.get('speed') || 1);
+  const BOT = Q.has('bot');
   const NETKIND = Q.get('net') === 'bc' ? 'bc' : 'peer';
-  const TRY = !window.MC_RELEASE && !BOT && Q.has('thu'); // owner's try-out mode: all stages open, its own save so real progress is untouched
+  const TRY = !BOT && Q.has('thu'); // owner's try-out mode: all stages open, its own save so real progress is untouched
+  const testTools = !window.MC_RELEASE || BOT || TRY;
+  let SPEED = testTools ? Math.max(0.1, +Q.get('speed') || 1) : 1;
   const SAVE_KEY = TRY ? 'midnight-chef-save-thu' : 'midnight-chef-save-1';
   const MAX_PLAYERS = 4;
   const $ = (s) => document.querySelector(s);
@@ -7584,14 +7586,16 @@
   }
 
   // ================= boot =================
-  window.__mc = {
-    get G() { return G; }, get S() { return S; }, get role() { return ROLE; }, D,
-    start: () => { ROLE = 'solo'; return startRun([me()], S.stage); }, menu, endRun, claim: (m) => claim(m || 1),
-    choose: (i) => (ROLE === 'guest' ? pickCard(i) : choose(G.p, i)), shop: () => { renderShop(); show('#shop'); },
-    speed: (v) => { SPEED = v; }, lvup: () => { G.p.queue++; G.paused = 'level'; serveCards(); }, chest: (e) => openChest(G.p, e), pause: () => togglePause(true),
-    give: (id, lv) => { if (!Wof(G.p, id)) addWeapon(G.p, id); Wof(G.p, id).lv = lv; renderLoadout(); },
-    createRoom, joinRoom, openLobby, hurtPlayer: (i, d) => damagePlayer(G.players[i], d),
-  };
+  if (testTools) {
+    window.__mc = {
+      get G() { return G; }, get S() { return S; }, get role() { return ROLE; }, D,
+      start: () => { ROLE = 'solo'; return startRun([me()], S.stage); }, menu, endRun, claim: (m) => claim(m || 1),
+      choose: (i) => (ROLE === 'guest' ? pickCard(i) : choose(G.p, i)), shop: () => { renderShop(); show('#shop'); },
+      speed: (v) => { SPEED = v; }, lvup: () => { G.p.queue++; G.paused = 'level'; serveCards(); }, chest: (e) => openChest(G.p, e), pause: () => togglePause(true),
+      give: (id, lv) => { if (!Wof(G.p, id)) addWeapon(G.p, id); Wof(G.p, id).lv = lv; renderLoadout(); },
+      createRoom, joinRoom, openLobby, hurtPlayer: (i, d) => damagePlayer(G.players[i], d),
+    };
+  }
   $('#bookbtn').onclick = () => { resumeGameAudio(); AU.play('click'); renderBook(); show('#book'); };
   $('#bookclose').onclick = () => { AU.play('click'); hide('#book'); };
   document.addEventListener('pointerdown', (e) => { const qb = $('#questbox'); if (qb && qb.classList.contains('on') && !e.target.closest('#questbox, #questbtn')) qb.classList.remove('on'); });
@@ -7611,7 +7615,8 @@
     if (ART.coin) document.documentElement.style.setProperty('--coin', `url(${new URL(ART.coin, location.href).href})`);
     $('.logo').innerHTML = ART.logo ? '' : '<div class="txt">MIDNIGHT<br>CHEF</div>'; if (ART.logo) $('.logo').style.backgroundImage = `url(${ART.logo})`;
     Promise.all([portalReady, waitForArt(pending, 4000)]).then(() => {
-      if (PORTAL && PORTAL.name !== 'none' && !BOT) loadSave(PORTAL.saveGet(SAVE_KEY));
+      const saved = !BOT && store.get(SAVE_KEY);
+      if (saved) loadSave(saved);
       if (PORTAL?.getUserName && S.name.startsWith('Chef')) {
         const loadedSave = S;
         PORTAL.getUserName().then((n) => { if (n && S === loadedSave) { S.name = cleanName(n) || S.name; if (S.played || S.runs > 0 || S.coins > 0) save(); } });

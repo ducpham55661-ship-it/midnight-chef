@@ -135,11 +135,8 @@
     if (!local) return !cloud;
     if (!cloud) return true;
     const lr = revision(local.runs) ?? 0, cr = revision(cloud.runs) ?? 0;
-    if (lr < cr) return false;
-    const lt = revision(local.savedAt) ?? 0, ct = revision(cloud.savedAt);
-    // A newer or equally dated SDK save vetoes a replay, even if the local run count is higher.
-    if (ct !== null && ct >= lt) return false;
-    return lr > cr || lt > (ct ?? 0);
+    if (lr !== cr) return lr > cr;
+    return (revision(local.savedAt) ?? 0) > (revision(cloud.savedAt) ?? 0);
   }
   const readCache = (slot) => safe(() => localStorage.getItem(slot), undefined);
   const cachedSave = (slot) => memorySaves.get(slot) ?? readSave(readCache(slot));
@@ -152,7 +149,15 @@
     memorySaves.set(slot, record);
     return false;
   }
-  const sdkSave = (key) => safe(() => { const value = cg().data.getItem(key); return value === null || typeof value === 'string' ? value : undefined; });
+  const hasSdkData = () => P.name === 'crazygames' && safe(() => {
+    const data = cg()?.data;
+    return typeof data?.getItem === 'function' && typeof data.setItem === 'function';
+  }, false);
+  const sdkSave = (key) => safe(() => {
+    if (!hasSdkData()) return undefined;
+    const value = cg().data.getItem(key);
+    return value === null || typeof value === 'string' ? value : undefined;
+  });
   const canUseSdk = (profile) => profile === identifiedProfile || (profile === 'guest' && !identifiedProfile);
   const shouldReplay = (cached, cloud) => (!cached.guestImport || cloud === null) && newerSave(cached.value, cloud);
   function profileSave(profile, key) {
@@ -191,9 +196,9 @@
     }
     return saveProfiles.get(key);
   }
-  function saveForProfile(profile, key, value, guestImport = false) {
+  function saveForProfile(profile, key, value, guestImport) {
     const slot = fallbackKey(profile, key);
-    cacheSave(slot, value, true, guestImport || cachedSave(slot)?.guestImport === true);
+    cacheSave(slot, value, true, guestImport ?? (cachedSave(slot)?.guestImport === true));
     writeSdkSave(profile, key, slot, value);
   }
 
@@ -387,13 +392,21 @@
       return true;
     },
     saveGet(key) {
-      if (P.name !== 'crazygames') return safe(() => localStorage.getItem(key), null);
+      const local = readCache(key);
+      if (P.name !== 'crazygames') return local ?? null;
       const profile = saveOwner(key);
       const cloud = profileSave(profile, key);
       const slot = fallbackKey(profile, key), cached = cachedSave(slot);
-      if (cloud === undefined) return cached?.value ?? null;
-      const restoreGuest = profile === 'guest' && cloud === null && cached?.value != null;
-      if ((cached?.pending === true || restoreGuest) && shouldReplay(cached, cloud)) {
+      const replay = cached?.value != null && (cached.pending === true || cloud === null || readSave(cached.value))
+        && shouldReplay(cached, cloud);
+      const selected = cloud === undefined || replay ? cached?.value : cloud;
+      // The plain key is also used before SDK Data is available. Keep it for the next outage.
+      if (readSave(local) && newerSave(local, selected)) {
+        if (cloud !== undefined) saveForProfile(profile, key, local, false);
+        return local;
+      }
+      if (cloud === undefined) return selected ?? null;
+      if (replay) {
         if (!pendingSaves.has(slot)) saveForProfile(profile, key, cached.value);
         return cached.value;
       }
@@ -402,22 +415,20 @@
     },
     saveSet(key, value) {
       const v = String(value);
-      if (P.name !== 'crazygames') {
+      if (!hasSdkData()) {
         if (!safe(() => { localStorage.setItem(key, v); return true; }, false)) warnAboutSave();
         return;
       }
       saveForProfile(saveOwner(key), key, v);
     },
     saveRemove(key) {
-      if (P.name !== 'crazygames') {
-        if (!safe(() => { localStorage.removeItem(key); return true; }, false)) warnAboutSave();
-        return;
-      }
+      if (!safe(() => { localStorage.removeItem(key); return true; }, false)) warnAboutSave();
+      if (P.name !== 'crazygames') return;
       const profile = saveOwner(key), slot = fallbackKey(profile, key);
       const removed = safe(() => { localStorage.removeItem(slot); return true; }, false);
       memorySaves.delete(slot);
       const removal = Promise.resolve(pendingSaves.get(slot)).then(async () => {
-        if (!canUseSdk(profile)) return removed;
+        if (!hasSdkData() || !canUseSdk(profile)) return removed;
         const result = cg().data.removeItem(profile === 'guest' ? guestSdkKey(key) : key);
         if (await withTimeout(result, SDK_REQUEST_TIMEOUT_MS, false) === false) return false;
         if (profile === 'guest' && identifiedProfile === 'guest') {
